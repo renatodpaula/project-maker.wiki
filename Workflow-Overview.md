@@ -1,0 +1,69 @@
+# Workflow Overview
+
+## The full loop
+
+```
+/discover  → brief.md                              guided brainstorming        (Complex)
+/init      → steering/ + Constitution.md           project memory bank         (Medium+)
+             + STATE.md + DECISIONS.md + KNOWLEDGE.md
+/spec      → Spec.md (EARS notation)               structured requirements      (Medium+)
+/break     → research.md + data-model.md +         decompose into work         (Large+)
+             contracts/ + sprints/ + issues/ + PRD.md
+/plan      → enriched issue                        research + planning         (all)
+/execute   → wave-based orchestration              implementer → validator     (all)
+/verify    → resumable UAT                         user-acceptance testing     (user-facing)
+/secure    → SECURITY.md                           security gate               (auth/data/input)
+/ship      → pull request                          push + rich auto-PR         (when remote exists)
+/build     → shortcut: plan + execute              isolated small issues       (Small/Medium)
+/pause /resume → STATE.md snapshot                cross-session continuity    (anytime)
+```
+
+**Hierarchy:** `Project → Sprint → Issue`. An issue must fit in one context window — if it doesn't, it's two issues.
+
+**Closing loop rule:** After a sprint passes the milestone gate:  
+`/verify` (if user-facing) → `/secure` (if touches auth/data/input) → `/ship`.  
+`/ship` only creates the PR if: milestone gate passed + no open `/verify` gaps + no open `/secure` threats.
+
+---
+
+## Scale matrix (auto-sizing)
+
+Complexity decides depth, not the other way around.
+
+| Scope | What it is | discover | init | spec | break | plan | execute |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Small** `--quick` | ≤3 files, one sentence | — | — | — | — | ⚠️ inline | ✅ |
+| **Medium** `--feature` | Clear feature, <10 issues, 1 sprint | — | ⚠️ | ✅ brief | ⚠️ inline | ✅ | ✅ single sprint |
+| **Large** `--feature-large` | Multi-component, 2-5 sprints | — | ✅ | ✅ full | ✅ | ✅ | ✅ dual-agent |
+| **Complex** `--epic` | Ambiguity, new domain | ✅ | ✅ | ✅ + discuss | ✅ + research | ✅ | ✅ + UAT |
+
+**Closing loop stages:**
+
+| Scope | verify | secure | ship |
+|---|:-:|:-:|:-:|
+| **Small** | ⚠️ if user-facing | ⚠️ if touches auth/data/input | ⚠️ if remote exists |
+| **Medium** | ✅ if user-facing | ✅ | ✅ |
+| **Large** | ✅ | ✅ | ✅ |
+| **Complex** | ✅ | ✅ | ✅ |
+
+**Legend:** ✅ required · ⚠️ conditional · — skipped
+
+---
+
+## Skip rules
+
+- **Spec and Execute are always required** — you always need to know WHAT and to DO it.
+- **Discover** only for new products (Complex).
+- **Init** skipped if the project already has `steering/` and `Constitution.md`.
+- **Break skipped** when ≤3 obvious steps — they become inline steps in Execute.
+- **Discuss** fires inside Spec only when the agent detects critical gray areas.
+- **Interactive UAT** fires inside Execute only for user-facing features with complex behavior.
+
+**Safety valve:** Even when `/break` is skipped, `/execute` always starts by listing atomic steps inline. If that list reveals >5 steps or complex dependencies, stop and create formal sprint/issues — Break was skipped by mistake.
+
+**Auto-detection:** if the user doesn't specify scope, infer from context.  
+"change a text" → Small. "new feature in existing project" → Medium. "add billing module with Stripe" → Large. "build the product from scratch" → Complex.
+
+---
+
+← [Installation](Installation) · [Mode: /discover →](Mode-discover)

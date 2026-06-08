@@ -1,0 +1,135 @@
+# Mode: /execute
+
+**When to use:** All scopes. Orchestrates implementation of a sprint or issue.
+
+## Arguments
+
+```
+/project-maker execute sprints/SPRINT-001-auth.md
+/project-maker execute issues/ISSUE-001-auth-service.md
+```
+
+---
+
+## Execution loop
+
+### Step 0 — Session loading
+
+Reads living docs before any work:
+1. `STATE.md` — current session state, blockers, handoff notes
+2. `DECISIONS.md` — relevant architectural decisions
+3. `KNOWLEDGE.md` — applicable patterns and gotchas
+4. `Constitution.md` + `steering/` — base project context
+
+### Step 1 — Isolated branch
+
+Creates a branch for the sprint:
+
+```bash
+git checkout -b sprint/SPRINT-001-auth
+```
+
+### Step 2 — Wave-based implementation loop
+
+For each wave in the sprint:
+
+**Parallel issues `[P]`** — spawned as independent sub-agents simultaneously.  
+**Sequential issues `[S]`** — run one at a time.
+
+For each issue, the loop is:
+
+```
+Implementer sub-agent
+  → reads issue definition + minimal context
+  → implements
+  → returns: status, files changed, gate result, spec deviations
+
+Validator sub-agent (independent, fresh context)
+  → reads issue + implementation
+  → runs gate command
+  → scores: threshold 80, gate 0/1
+  → reports: pass / fail + gaps
+
+If fail → implementer tries again (max 3 attempts)
+If fail after 3 attempts → STUCK → write to STATE.md → ask human
+```
+
+### Sub-agent context
+
+Each implementer sub-agent receives only:
+- The specific issue definition
+- Relevant conventions (Constitution.md, steering/structure.md)
+- CONCERNS.md if the issue touches a flagged area
+- Specific spec/contract referenced by the issue
+
+Does NOT receive: other issues, full conversation history, full STATE.md, other specs.
+
+### Step 3 — Reassess phase
+
+After all issues in the sprint are complete:
+- Reviews spec deviations from all issues
+- Updates `DECISIONS.md` if architectural decisions changed
+- Updates `KNOWLEDGE.md` with reusable patterns discovered
+- Flags issues whose deviations affect other planned work
+
+### Step 4 — Milestone validation gate
+
+Checks Sprint Success Criteria:
+- All P0 issues passed their gates
+- No open blockers in STATE.md
+- No critical spec deviations unresolved
+
+If gate fails → sprint is blocked → write to STATE.md → ask human.
+
+### Step 5 — Close sprint
+
+Updates:
+- `PRD.md` with completed issues and their actual outcomes
+- `STATE.md` with handoff note for next session
+- Sprint file with completion status
+
+---
+
+## Stuck detection
+
+If the validator rejects the same issue **3 times in a row**, or the implementer tries the same fix **2 times without progress**:
+
+1. **Stop the loop immediately.** Never attempt a 4th/3rd time.
+2. Write to `STATE.md` → `Blockers`:
+   - Affected issue
+   - Detected pattern (e.g., "validator always rejects due to stub in `service.ts`")
+   - Last 3 attempts (or 2) with validator gaps
+   - Agent's hypothesis
+3. Mark issue as `⏸ blocked` in PRD.md and sprint
+4. Ask for human intervention with explicit context
+
+Never continue trying with minor variations. Infinite loops consume tokens and mask design problems that only a human can resolve.
+
+---
+
+## Gate Check rule
+
+Every issue has a `Gate` field with a shell command. The agent **cannot** mark an issue as done without:
+
+1. Running the gate command
+2. Getting exit code **0**
+3. Recording the result in the issue Summary
+
+Gate failure → try to fix → max 3 attempts → if still failing → blocker + human intervention.  
+**Never fabricate a "pass".**
+
+---
+
+## Spec Deviations (mandatory reporting)
+
+If during implementation anything differs from the Spec or issue plan — different library, extra file, changed API signature, added dependency — it **must** be recorded in `## Spec Deviations` of the issue Summary:
+
+- What was done differently
+- Why (concrete technical reason)
+- Impact (affects other issues? contracts? data-model?)
+
+If nothing diverged, write `none` explicitly.
+
+---
+
+← [Mode: /plan](Mode-plan) · [Mode: /verify →](Mode-verify)
