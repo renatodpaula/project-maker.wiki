@@ -76,6 +76,24 @@ Three files with different churn rates and purposes. **Never mix content between
 
 ---
 
+## Registered agents (Step 4)
+
+`/init` copies the skill's specialized agents into the project's `.claude/agents/`:
+
+```bash
+mkdir -p .claude/agents && cp [skill-dir]/references/agents/*.md .claude/agents/
+```
+
+This registers the writers (component, action, hook, model, route, integration, test) and the validator as **native Claude Code subagents**:
+
+- `/execute` dispatches via `subagent_type` (e.g. `component-writer`) instead of pasting the `.md` as a prompt
+- The frontmatter becomes real: `tools:` restricts tools at the harness level (the validator has **no Write/Edit** — "never implements" is a mechanical guarantee, not a prompt promise) and `model:` sets the agent's default model
+- Existing agents with the same name are **never overwritten** — warn and skip
+
+If the project declines, everything still works in fallback mode (read the `.md`, use as a generic sub-agent prompt).
+
+---
+
 ## Brownfield projects
 
 For `--feature-large` and `--epic` on existing codebases, `/init` performs **brownfield mapping**:

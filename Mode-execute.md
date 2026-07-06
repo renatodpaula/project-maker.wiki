@@ -21,6 +21,8 @@ Reads living docs before any work:
 3. `KNOWLEDGE.md` — applicable patterns and gotchas
 4. `Constitution.md` + `steering/` — base project context
 
+**Model Advisor / Routing:** scans each issue's `Model hint`. If any is `Opus/Fable`: with per-agent model override available, those issues are auto-dispatched to the reasoning tier and the skill just informs it; otherwise it warns the user to consider switching model for those issues. Never blocks ([Model Advisor](Harness-Engineering#model-advisor--recommend-the-model-before-each-stage)).
+
 ### Step 1 — Isolated branch
 
 Creates a branch for the sprint:
@@ -53,6 +55,12 @@ Validator sub-agent (independent, fresh context)
 If fail → implementer tries again (max 3 attempts)
 If fail after 3 attempts → STUCK → write to STATE.md → ask human
 ```
+
+**Dispatch (preference order):**
+1. **Registered agent** — if the agent exists in the project's `.claude/agents/` (installed by `/init` Step 4), dispatch via `subagent_type` (e.g. `component-writer`). Frontmatter handles tools and default model.
+2. **Fallback** — read `references/agents/[name].md` from the skill and use it as a generic sub-agent's prompt.
+
+**Model Routing:** if the issue has `Model hint: Opus/Fable` and the Agent tool supports a `model` override, pass `model: opus` for *this issue's* dispatch only. `Sonnet` or no hint → no override, inherits the session default. Applies to both dispatch modes.
 
 ### Sub-agent context
 

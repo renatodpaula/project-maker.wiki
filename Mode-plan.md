@@ -14,7 +14,7 @@
 1. Reads the issue definition
 2. Loads relevant steering context (tech, architecture, conventions)
 3. Researches the specific technical problem:
-   - Existing codebase patterns for this area
+   - Existing codebase patterns for this area — delegated to an exploration agent (`code-explorer` if installed, else the native read-only **`Explore`** agent)
    - Library APIs (via Context7 MCP if available, else web search)
    - Edge cases and failure modes
 4. Enriches the issue with:
@@ -30,6 +30,10 @@
 - `/plan` enriches one issue before implementing it (pre-implementation research)
 
 For `--quick` scope, `/plan` is skipped — the issue is simple enough to implement directly.
+
+## Handoff
+
+At the end, the skill emits a **model recommendation** for `/execute` respecting the issue's `Model hint` ([Model Advisor](Harness-Engineering#model-advisor--recommend-the-model-before-each-stage)).
 
 ---
 

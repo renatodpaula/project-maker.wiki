@@ -26,6 +26,10 @@ Each requirement has:
 - Acceptance criteria (testable, concrete)
 - Priority (P0/P1/P2)
 
+## Codebase mapping (`spec feature`)
+
+For features on existing projects, the codebase is mapped first by an exploration agent: `code-explorer` (feature-dev plugin) if installed, otherwise the native **`Explore`** agent (read-only, always available).
+
 ## Discuss phase
 
 The Discuss phase fires **only** when the agent detects critical gray areas — ambiguities that would cascade into bad design decisions. Not every spec needs it.
@@ -43,6 +47,10 @@ The spec is complete when:
 - Every acceptance criterion can be tested with a concrete pass/fail check
 - No open `[NEEDS CLARIFICATION]` markers remain
 - P0 items are complete; P1/P2 items are listed even if not fully detailed
+
+## Handoff
+
+At the end, the skill emits a **model recommendation** for the next session ([Model Advisor](Harness-Engineering#model-advisor--recommend-the-model-before-each-stage)): `/break` is pure reasoning → open it on the reasoning tier (Opus/Fable).
 
 ---
 

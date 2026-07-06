@@ -100,6 +100,10 @@ The orchestrator stays lean (<40k tokens). Heavy work runs in isolated sub-agent
 - **Spec Deviations**: list or `none`
 - **Issues found**: friction points
 
+**Registered agents vs. pasted prompts:** the skill's specialized agents (`references/agents/`) carry Claude Code frontmatter (`name`, `tools`, `model`). When installed into the project's `.claude/agents/` (done by `/init` Step 4), they become native subagents: tool restrictions are enforced by the harness (the validator has no Write/Edit — "never implements" becomes a mechanical guarantee) and each agent gets a default model. Not installed? Fallback: read the `.md` and use it as the prompt of a generic sub-agent. Prefer the registered agent whenever it exists.
+
+**Workflow tool (opt-in only):** if the session has the Workflow tool and the user **explicitly asked** for multi-agent orchestration ("ultracode", "use a workflow"), `/execute` waves can run via `pipeline()` (implementer → validator per issue, no barrier between issues). Never without that opt-in — the plain Agent tool covers the default case.
+
 ---
 
 ## Gate Check 0/1 (external sensor)
@@ -168,6 +172,40 @@ Project Maker coexists with other Claude Code skills. Before specific tasks, che
 | Explicit plan-based work | `claude-mem:make-plan` + `claude-mem:do` | Direct execution |
 
 Show an install recommendation at most **once per session** — not on every command.
+
+---
+
+## Model Advisor — recommend the model before each stage
+
+Each mode has a different **work profile** — divergence/reasoning vs. mechanical execution. Running the right model saves cost without losing quality, and raises quality where it matters. **Before instructing the user to open a new session (`/clear` + next mode), the skill emits a model recommendation for the next stage.**
+
+Tiers (current model names are a **reference** — anchor on the tier, not the version):
+
+| Tier | Current models | Sweet spot |
+|---|---|---|
+| **Heavy reasoning** | Opus, Fable | Architectural decisions, ambiguous trade-offs, **prompt engineering** (system prompts, agents, DSLs), new domains, hard debugging |
+| **Balanced (workhorse)** | Sonnet | Implementing well-specified issues, mechanical refactors, writing tests — the bulk of `/execute` |
+| **Fast/cheap** | Haiku | Trivial edits, lookups, formatting |
+
+Per-mode heuristic:
+
+| Mode | Default | Reason |
+|---|---|---|
+| `/discover`, `/spec` | **Reasoning** | High ambiguity; few tokens, but defines everything downstream |
+| `/break` | **Reasoning** | Research + decomposition + issue design is pure reasoning |
+| `/plan` | **Sonnet** | Enriches one issue; escalate if architecturally loaded |
+| `/execute` | **Sonnet** | Well-specified issues. **Exception:** issues with `Model hint` ≠ Sonnet |
+| `/verify`, `/secure` | **Sonnet** | Escalate if the security surface is critical |
+| `/ship` | **Sonnet/Haiku** | Mechanical |
+
+**Per-issue exception:** prompt-engineering-heavy issues (system prompts, agent/DSL design) or reasoning-heavy ones (core algorithm, embedded architectural decision) deserve the reasoning tier **even inside `/execute`**. That signal comes from the `Model hint` field `/break` writes into every issue.
+
+**Automatic Model Routing (inside `/execute`):** the Agent tool accepts a per-call `model` override. When available, the per-issue caveat stops being a warning and becomes routing: the orchestrator runs on Sonnet and dispatches sub-agents with the issue's `Model hint` model — no session switching mid-sprint. The session-level recommendation still applies to the **orchestrator** and to modes without sub-agents (`/spec`, `/break`).
+
+Rules:
+- **Recommend, don't force.** A short note at the end of the mode. If the user already picked a model, don't repeat.
+- Cite the per-issue caveat **only** when an issue has `Model hint` ≠ default.
+- Explicit trigger: if the user asks "which model should I run?", apply this heuristic and answer directly.
 
 ---
 
