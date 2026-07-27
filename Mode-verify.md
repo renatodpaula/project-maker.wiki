@@ -2,15 +2,15 @@
 
 **When to use:** After `/execute`, for user-facing features. Conducts structured user-acceptance testing.
 
-## What it produces: `uat.md`
+## What it produces: `docs/sprints/SPRINT-NNN-uat.md`
 
-A resumable UAT script. Survives `/clear` and session restarts — progress is stored in `uat.md` frontmatter.
+A resumable UAT script, one per sprint, saved next to the sprint file (in `--quick`, next to the issue). Survives `/clear` and session restarts — progress is stored in its frontmatter.
 
 ## The UAT flow
 
 ### Step 0 — Session loading + check active session
 
-Reads `uat.md` if it exists. If there's an active UAT session with pending tests, resumes from where it left off.
+Reads the sprint's UAT file if it exists. If there's an active UAT session with pending tests, resumes from where it left off.
 
 ### Step 1 — Cold-start smoke test
 
@@ -60,7 +60,7 @@ The loop continues until the test passes or is escalated.
 ### Step 4 — Close
 
 When all tests pass:
-- Updates `uat.md` with final status
+- Updates the UAT file with final status
 - Reports pass/fail counts
 - Lists any open gaps with severity
 - If no open gaps: `/verify` is cleared → `/secure` and `/ship` can proceed
@@ -69,7 +69,7 @@ When all tests pass:
 
 ## Resumability
 
-UAT state is stored in `uat.md` frontmatter:
+UAT state is stored in the UAT file's frontmatter:
 
 ```yaml
 ---

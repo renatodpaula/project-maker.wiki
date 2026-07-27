@@ -5,8 +5,8 @@
 ## Arguments
 
 ```
-/project-maker plan issues/ISSUE-001-auth-service.md
-/project-maker plan sprints/SPRINT-001-auth.md   # plans all issues in sprint
+/project-maker plan docs/issues/functional/05-auth-service.md
+/project-maker plan docs/sprints/SPRINT-001-auth.md   # plans all issues in sprint
 ```
 
 ## What it does

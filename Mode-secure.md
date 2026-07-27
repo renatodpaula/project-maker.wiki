@@ -2,9 +2,9 @@
 
 **When to use:** After `/execute`, when the sprint touches authentication, user data, or external input. Blocks `/ship` if threats are open.
 
-## What it produces: `SECURITY.md`
+## What it produces: `docs/sprints/SPRINT-NNN-SECURITY.md`
 
-Security gate report for the sprint diff. Generated from `references/security-template.md`.
+Security gate report for the sprint diff, one per sprint, saved next to the sprint file (in `--quick`, next to the issue). Generated from `references/security-template.md`.
 
 ## The security flow
 
@@ -32,7 +32,7 @@ Otherwise → runs a manual checklist covering:
 
 ### Step 3 — Record
 
-Writes findings to `SECURITY.md`:
+Writes findings to the sprint's SECURITY file:
 
 ```markdown
 ## Findings
@@ -48,13 +48,13 @@ Writes findings to `SECURITY.md`:
 - **PASS** — no open HIGH or CRITICAL findings → `/ship` is unblocked
 - **BLOCKED** — open HIGH or CRITICAL findings → `/ship` is blocked until resolved
 
-The verdict is written to `SECURITY.md` and to `STATE.md`.
+The verdict is written to the SECURITY file and to `STATE.md`.
 
 ---
 
 ## Closing loop rule
 
-`/ship` checks `SECURITY.md` before creating the PR. If the verdict is BLOCKED, it refuses to proceed.
+`/ship` checks the sprint's SECURITY file before creating the PR. If the verdict is BLOCKED, it refuses to proceed.
 
 ---
 

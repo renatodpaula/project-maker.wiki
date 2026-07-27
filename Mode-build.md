@@ -5,7 +5,7 @@
 ## Arguments
 
 ```
-/project-maker build issues/ISSUE-001-fix-login-button.md
+/project-maker build docs/issues/functional/07-fix-login-button.md
 /project-maker build "fix the password validation regex"
 ```
 
@@ -25,7 +25,7 @@ If given a description instead of a file path, the agent creates a minimal issue
 
 ## Safety valve
 
-Even in `/build`, the agent always starts by listing atomic steps inline. If the list reveals >5 steps or complex dependencies, it stops and recommends creating a proper sprint via `/break` + `/execute`.
+Even in `/build`, the agent always starts by listing atomic steps inline. If the list reveals >5 steps or complex dependencies, it stops and recommends creating a proper sprint via `/break` + `/execute`. If no `Spec.md` exists (the flow came straight from `--quick`), `/break` can't run — the handoff instructs `/spec feature "[name]"` first, then `/break`.
 
 ---
 

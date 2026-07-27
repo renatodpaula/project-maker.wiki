@@ -2,6 +2,8 @@
 
 Every file Project Maker produces, organized by phase.
 
+> **Canonical locations (v3.1):** planning artifacts live under `docs/` by default; living docs, `Spec.md` and `Constitution.md` stay at the project root. An existing project convention wins and is recorded in `steering/structure.md`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
+
 ---
 
 ## Discovery
@@ -29,7 +31,7 @@ Every file Project Maker produces, organized by phase.
 | File | Produced by | Purpose |
 |---|---|---|
 | `steering/product.md` | `/init` | Vision, users, value proposition, v1 scope |
-| `steering/structure.md` | `/init` | Directory structure, organization pattern |
+| `steering/structure.md` | `/init` | Directory structure, organization pattern, canonical artifact locations |
 | `steering/tech.md` | `/init` | Stack, versions, key dependencies |
 | `steering/architecture.md` | `/init` (Large/Complex) | Architectural overview, layers, flows |
 | `steering/conventions.md` | `/init` (Large/Complex) | Naming conventions, code patterns, anti-patterns |
@@ -45,9 +47,9 @@ Every file Project Maker produces, organized by phase.
 |---|---|---|
 | `Spec.md` | `/spec` | Functional requirements in EARS notation with acceptance criteria |
 | `context.md` | `/spec` (Discuss phase) | Decisions on gray areas identified during spec |
-| `research.md` | `/break` | Technical research + Package Legitimacy Audit table |
-| `data-model.md` | `/break` | Entities, schemas, relationships |
-| `contracts/` | `/break` | API specifications (endpoints, payloads, responses) |
+| `docs/research.md` | `/break` | Technical research + Package Legitimacy Audit table |
+| `docs/data-model.md` | `/break` | Entities, schemas, relationships |
+| `docs/contracts/` | `/break` | API specifications (endpoints, payloads, responses) |
 
 ---
 
@@ -55,8 +57,9 @@ Every file Project Maker produces, organized by phase.
 
 | File | Produced by | Purpose |
 |---|---|---|
-| `sprints/SPRINT-NNN-*.md` | `/break` | Sprint with Goal, Success Criteria, Issues list, Waves |
-| `issues/ISSUE-NNN-*.md` | `/break` | Atomic implementation unit (one context window) |
+| `docs/sprints/SPRINT-NNN-*.md` | `/break` | Sprint with Goal, Success Criteria, Issues list, Waves |
+| `docs/issues/prototype/NN-*.md` | `/break` | Atomic UI issue — layout, components, visual states only |
+| `docs/issues/functional/NN-*.md` | `/break` | Atomic functional issue — data, APIs, validation, errors |
 
 ### Issue structure
 
@@ -89,8 +92,14 @@ Sprint / Priority / Parallel flag
 
 | File | Produced by | Purpose |
 |---|---|---|
-| `uat.md` | `/verify` (or `/execute` interactive UAT) | Resumable UAT script with progress frontmatter |
-| `SECURITY.md` | `/secure` | Security gate report with findings table and verdict |
+| `docs/sprints/SPRINT-NNN-uat.md` | `/verify` (or `/execute` interactive UAT) | Resumable UAT script with progress frontmatter — one per sprint |
+| `docs/sprints/SPRINT-NNN-SECURITY.md` | `/secure` | Security gate report with findings table and verdict — one per sprint |
+
+---
+
+## Skill internals (v3.1 — progressive disclosure)
+
+`SKILL.md` is a lean router: scale matrix, workflow map and Harness Rules only. The full playbook of each mode lives in `references/modes/` (one file per mode — discover, init, spec, break, plan, execute, verify, secure, ship, build, pause, resume) and is loaded on demand when that mode runs. Skill self-tests live in `evals/scenarios.md`.
 
 ---
 

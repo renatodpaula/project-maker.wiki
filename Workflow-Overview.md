@@ -7,18 +7,21 @@
 /init      → steering/ + Constitution.md           project memory bank         (Medium+)
              + STATE.md + DECISIONS.md + KNOWLEDGE.md
 /spec      → Spec.md (EARS notation)               structured requirements      (Medium+)
-/break     → research.md + data-model.md +         decompose into work         (Large+)
-             contracts/ + sprints/ + issues/ + PRD.md
+/break     → docs/research.md + docs/data-model.md decompose into work         (Large+)
+             + docs/contracts/ + docs/sprints/
+             + docs/issues/ + PRD.md
 /plan      → enriched issue                        research + planning         (all)
 /execute   → wave-based orchestration              implementer → validator     (all)
-/verify    → resumable UAT                         user-acceptance testing     (user-facing)
-/secure    → SECURITY.md                           security gate               (auth/data/input)
+/verify    → resumable UAT (per sprint)            user-acceptance testing     (user-facing)
+/secure    → SECURITY report (per sprint)          security gate               (auth/data/input)
 /ship      → pull request                          push + rich auto-PR         (when remote exists)
 /build     → shortcut: plan + execute              isolated small issues       (Small/Medium)
 /pause /resume → STATE.md snapshot                cross-session continuity    (anytime)
 ```
 
 **Hierarchy:** `Project → Sprint → Issue`. An issue must fit in one context window — if it doesn't, it's two issues.
+
+**Canonical locations:** planning artifacts live under `docs/` by default; living docs, `Spec.md` and `Constitution.md` stay at the project root. An existing project convention wins and is recorded in `steering/structure.md`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
 
 **Closing loop rule:** After a sprint passes the milestone gate:  
 `/verify` (if user-facing) → `/secure` (if touches auth/data/input) → `/ship`.  

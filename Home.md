@@ -46,7 +46,7 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 
 ```
 /project-maker spec
-/project-maker execute sprints/SPRINT-001-auth.md
+/project-maker execute docs/sprints/SPRINT-001-auth.md
 /project-maker ship
 ```
 
@@ -60,6 +60,8 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 
 **Complexity decides depth** — the skill auto-sizes. A one-sentence change needs only `/execute`. A new product needs the full loop.
 
+**Progressive disclosure** — the skill practices what it preaches: `SKILL.md` is a lean router (~13k tokens) with the scale matrix and Harness Rules; each mode's full playbook lives in `references/modes/` and is loaded on demand only when that mode runs.
+
 ---
 
-v3.0 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)
+v3.1 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)

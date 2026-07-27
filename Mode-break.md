@@ -6,12 +6,14 @@
 
 | Artifact | Content |
 |---|---|
-| `research.md` | Technical research + Package Legitimacy Audit table |
-| `data-model.md` | Entities, schemas, relationships |
-| `contracts/` | API specifications (endpoints, payloads, responses) |
-| `sprints/SPRINT-NNN-*.md` | Sprint with Goal, Success Criteria, Issues list, Waves |
-| `issues/ISSUE-NNN-*.md` | Atomic implementation units |
-| `PRD.md` | Living product doc with issue traceability |
+| `docs/research.md` | Technical research + Package Legitimacy Audit table |
+| `docs/data-model.md` | Entities, schemas, relationships |
+| `docs/contracts/` | API specifications (endpoints, payloads, responses) |
+| `docs/sprints/SPRINT-NNN-*.md` | Sprint with Goal, Success Criteria, Issues list, Waves |
+| `docs/issues/prototype/NN-*.md` + `docs/issues/functional/NN-*.md` | Atomic implementation units |
+| `PRD.md` (root) | Living product doc with issue traceability |
+
+Paths follow the [canonical locations rule](Harness-Engineering#canonical-artifact-locations) — `docs/` by default, existing project convention wins.
 
 ---
 

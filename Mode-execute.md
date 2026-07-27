@@ -5,8 +5,8 @@
 ## Arguments
 
 ```
-/project-maker execute sprints/SPRINT-001-auth.md
-/project-maker execute issues/ISSUE-001-auth-service.md
+/project-maker execute docs/sprints/SPRINT-001-auth.md
+/project-maker execute docs/issues/functional/05-auth-service.md   # --quick, isolated issue
 ```
 
 ---
@@ -60,7 +60,7 @@ If fail after 3 attempts → STUCK → write to STATE.md → ask human
 1. **Registered agent** — if the agent exists in the project's `.claude/agents/` (installed by `/init` Step 4), dispatch via `subagent_type` (e.g. `component-writer`). Frontmatter handles tools and default model.
 2. **Fallback** — read `references/agents/[name].md` from the skill and use it as a generic sub-agent's prompt.
 
-**Model Routing:** if the issue has `Model hint: Opus/Fable` and the Agent tool supports a `model` override, pass `model: opus` for *this issue's* dispatch only. `Sonnet` or no hint → no override, inherits the session default. Applies to both dispatch modes.
+**Model Routing:** if the issue has `Model hint: Opus/Fable` and the Agent tool supports a `model` override, pass `model: opus` for *this issue's* dispatch only. `Sonnet` or no hint → no override, inherits the session default. Applies to both dispatch modes. The per-call override wins over the registered agent's frontmatter `model:`.
 
 ### Sub-agent context
 
@@ -92,7 +92,7 @@ If gate fails → sprint is blocked → write to STATE.md → ask human.
 ### Step 5 — Close sprint
 
 Updates:
-- `PRD.md` with completed issues and their actual outcomes
+- `PRD.md` with completed issues and their actual outcomes (if it exists — a `--quick` isolated issue without a prior `/break` has no PRD, and one is not created just for this)
 - `STATE.md` with handoff note for next session
 - Sprint file with completion status
 

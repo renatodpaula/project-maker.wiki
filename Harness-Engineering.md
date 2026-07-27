@@ -20,6 +20,18 @@ Three live files with different churn rates and purposes. **Never mix content be
 
 ---
 
+## Canonical artifact locations
+
+Every artifact has exactly one home — two sessions must never create the same artifact in different directories.
+
+- **Project root:** `STATE.md`, `DECISIONS.md`, `KNOWLEDGE.md`, `PRD.md`, `Spec.md`, `Constitution.md`, `brief.md`, `context.md`, `steering/`.
+- **`docs/` (default):** planning artifacts — `docs/research.md`, `docs/data-model.md`, `docs/contracts/`, `docs/sprints/`, `docs/issues/`.
+- **Per sprint:** UAT and SECURITY reports sit next to their sprint — `docs/sprints/SPRINT-NNN-uat.md`, `docs/sprints/SPRINT-NNN-SECURITY.md`. In `--quick`, next to the issue.
+
+**Existing convention wins:** if the project already keeps these artifacts elsewhere, follow what exists and record the location in `steering/structure.md` (`/init` writes it; every other mode reads it). When in doubt, `ls`/Glob before creating — **never create a second directory for an artifact that already exists**.
+
+---
+
 ## Session Loading Order
 
 At the start of every command, before any step:
@@ -41,10 +53,11 @@ At the start of every command, before any step:
 **Base load (~15k tokens):** Constitution.md, steering/, STATE.md, PRD.md when relevant.
 
 **On-demand load:**
+- `references/modes/[mode].md` — only the mode about to run (since v3.1, `SKILL.md` is a lean router; each mode's full playbook lives in `references/modes/` — progressive disclosure)
 - `steering/CONCERNS.md` — only when the issue touches a flagged area
 - `Spec.md` — only the active feature's spec
-- `data-model.md` + `contracts/` — only when planning/implementing data or API work
-- `research.md` — only in /plan and /execute of the issue that depends on it
+- `docs/data-model.md` + `docs/contracts/` — only when planning/implementing data or API work
+- `docs/research.md` — only in /plan and /execute of the issue that depends on it
 - One issue at a time
 
 **Never load simultaneously:**
@@ -52,6 +65,7 @@ At the start of every command, before any step:
 - All contracts at once
 - Issues from other epics
 - Archived files
+- Mode files that won't run in this session
 
 ---
 
@@ -100,7 +114,7 @@ The orchestrator stays lean (<40k tokens). Heavy work runs in isolated sub-agent
 - **Spec Deviations**: list or `none`
 - **Issues found**: friction points
 
-**Registered agents vs. pasted prompts:** the skill's specialized agents (`references/agents/`) carry Claude Code frontmatter (`name`, `tools`, `model`). When installed into the project's `.claude/agents/` (done by `/init` Step 4), they become native subagents: tool restrictions are enforced by the harness (the validator has no Write/Edit — "never implements" becomes a mechanical guarantee) and each agent gets a default model. Not installed? Fallback: read the `.md` and use it as the prompt of a generic sub-agent. Prefer the registered agent whenever it exists.
+**Registered agents vs. pasted prompts:** the skill's specialized agents (`references/agents/`) carry Claude Code frontmatter (`name`, `tools`, `model`). When installed into the project's `.claude/agents/` (done by `/init` Step 4), they become native subagents: tool restrictions are enforced by the harness (the validator has no Write/Edit — direct file edits are blocked; it keeps Bash to run gate commands, so harden further via project permission rules if needed) and each agent gets a default model. Not installed? Fallback: read the `.md` and use it as the prompt of a generic sub-agent. Prefer the registered agent whenever it exists.
 
 **Workflow tool (opt-in only):** if the session has the Workflow tool and the user **explicitly asked** for multi-agent orchestration ("ultracode", "use a workflow"), `/execute` waves can run via `pipeline()` (implementer → validator per issue, no barrier between issues). Never without that opt-in — the plain Agent tool covers the default case.
 
@@ -200,7 +214,7 @@ Per-mode heuristic:
 
 **Per-issue exception:** prompt-engineering-heavy issues (system prompts, agent/DSL design) or reasoning-heavy ones (core algorithm, embedded architectural decision) deserve the reasoning tier **even inside `/execute`**. That signal comes from the `Model hint` field `/break` writes into every issue.
 
-**Automatic Model Routing (inside `/execute`):** the Agent tool accepts a per-call `model` override. When available, the per-issue caveat stops being a warning and becomes routing: the orchestrator runs on Sonnet and dispatches sub-agents with the issue's `Model hint` model — no session switching mid-sprint. The session-level recommendation still applies to the **orchestrator** and to modes without sub-agents (`/spec`, `/break`).
+**Automatic Model Routing (inside `/execute`):** the Agent tool accepts a per-call `model` override. When available, the per-issue caveat stops being a warning and becomes routing: the orchestrator runs on Sonnet and dispatches sub-agents with the issue's `Model hint` model — no session switching mid-sprint. The per-call override **wins** over the registered agent's frontmatter `model:` — passing `model: opus` to an agent declared with `model: sonnet` works. The session-level recommendation still applies to the **orchestrator** and to modes without sub-agents (`/spec`, `/break`).
 
 Rules:
 - **Recommend, don't force.** A short note at the end of the mode. If the user already picked a model, don't repeat.
