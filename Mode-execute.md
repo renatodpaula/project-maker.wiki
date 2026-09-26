@@ -21,21 +21,28 @@ Reads living docs before any work:
 3. `KNOWLEDGE.md` — applicable patterns and gotchas
 4. `Constitution.md` + `steering/` — base project context
 
-**Model Advisor / Routing:** scans each issue's `Model hint`. If any is `Opus/Fable`: with per-agent model override available, those issues are auto-dispatched to the reasoning tier and the skill just informs it; otherwise it warns the user to consider switching model for those issues. Never blocks ([Model Advisor](Harness-Engineering#model-advisor--recommend-the-model-before-each-stage)).
+**Model Advisor / Routing:** scans each issue's `Model hint`. If any is `Opus/Fable`: with per-agent model override available, those issues are auto-dispatched with the model from the routing table (balanced `opus`, max `fable`) and the skill just informs it; otherwise it warns the user to consider switching model for those issues. Never blocks ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage-measured)).
 
 ### Step 1 — Isolated branch
 
 Creates a branch for the sprint:
 
 ```bash
-git checkout -b sprint/SPRINT-001-auth
+git checkout sprint/SPRINT-001-auth 2>/dev/null || git checkout -b sprint/SPRINT-001-auth
 ```
+
+**Idempotent (v3.2):**
+- An existing sprint branch is reused, never recreated.
+- Uncommitted planning artifacts are committed first as `docs(SPRINT-NNN): planning`.
+- Issues already delivered (✅ in the PRD, or a `feat(SPRINT-NNN/<slug>)` commit) are skipped.
+- A dirty diff from an interrupted issue counts as attempt 1.
+- Closing the sprint commits the living docs (`chore(SPRINT-NNN): close`), so the tree ends clean.
 
 ### Step 2 — Wave-based implementation loop
 
 For each wave in the sprint:
 
-**Parallel issues `[P]`** — spawned as independent sub-agents simultaneously.  
+**Parallel issues `[P]`** — spawned as independent sub-agents simultaneously: all implementers of the wave in **one message**, each Agent call with `run_in_background: false` (foreground), then all validators the same way.  
 **Sequential issues `[S]`** — run one at a time.
 
 For each issue, the loop is:
@@ -60,7 +67,7 @@ If fail after 3 attempts → STUCK → write to STATE.md → ask human
 1. **Registered agent** — if the agent exists in the project's `.claude/agents/` (installed by `/init` Step 4), dispatch via `subagent_type` (e.g. `component-writer`). Frontmatter handles tools and default model.
 2. **Fallback** — read `references/agents/[name].md` from the skill and use it as a generic sub-agent's prompt.
 
-**Model Routing:** if the issue has `Model hint: Opus/Fable` and the Agent tool supports a `model` override, pass `model: opus` for *this issue's* dispatch only. `Sonnet` or no hint → no override, inherits the session default. Applies to both dispatch modes. The per-call override wins over the registered agent's frontmatter `model:`.
+**Model Routing:** if the issue has `Model hint: Opus/Fable` and the Agent tool supports a `model` override, pass the model from the routing table's "issue with Model hint" row (balanced `opus`, max `fable`, econ none) for *this issue's* dispatch only. `Sonnet` or no hint → no override, inherits the session default. Applies to both dispatch modes. The per-call override wins over the registered agent's frontmatter `model:`.
 
 ### Sub-agent context
 

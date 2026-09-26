@@ -106,16 +106,16 @@ Issues marked `[P]` in the same wave run in parallel. Issues marked `[S]` run se
 
 ## Model hint (per issue)
 
-Every issue gets a `Model hint` classifying the model tier recommended to implement it ([Model Advisor](Harness-Engineering#model-advisor--recommend-the-model-before-each-stage)):
+Every issue gets a `Model hint` classifying the model tier recommended to implement it ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage-measured)):
 
 - **`Sonnet`** (default) — well-specified issue, direct implementation, mechanical refactor, test writing
 - **`Opus/Fable`** — **prompt-engineering-heavy** (writing system prompts, designing agents/DSLs) or **reasoning-heavy** (core algorithm, embedded architectural decision), with a one-sentence justification
 
-`/execute` reads these hints: with per-agent model override available, flagged issues are auto-dispatched to the reasoning tier; otherwise the user gets an explicit per-issue caveat.
+`/execute` reads these hints: with per-agent model override available, flagged issues are auto-dispatched with the model from the routing table; otherwise the user gets an explicit per-issue caveat.
 
 ## Handoff
 
-At the end, the skill emits a **model recommendation** for `/execute`: Sonnet as default, plus the list of issues whose `Model hint` is `Opus/Fable`.
+At the end, the skill emits a **model recommendation** for `/execute`: Sonnet 5 · high as default (measured — see [Model Benchmark](Model-Benchmark)), plus the list of issues whose `Model hint` is `Opus/Fable`.
 
 ---
 

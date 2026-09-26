@@ -116,7 +116,11 @@ The orchestrator stays lean (<40k tokens). Heavy work runs in isolated sub-agent
 
 **Registered agents vs. pasted prompts:** the skill's specialized agents (`references/agents/`) carry Claude Code frontmatter (`name`, `tools`, `model`). When installed into the project's `.claude/agents/` (done by `/init` Step 4), they become native subagents: tool restrictions are enforced by the harness (the validator has no Write/Edit — direct file edits are blocked; it keeps Bash to run gate commands, so harden further via project permission rules if needed) and each agent gets a default model. Not installed? Fallback: read the `.md` and use it as the prompt of a generic sub-agent. Prefer the registered agent whenever it exists.
 
-**Workflow tool (opt-in only):** if the session has the Workflow tool and the user **explicitly asked** for multi-agent orchestration ("ultracode", "use a workflow"), `/execute` waves can run via `pipeline()` (implementer → validator per issue, no barrier between issues). Never without that opt-in — the plain Agent tool covers the default case.
+**Foreground dispatch (hard rule, v3.2):** the Agent tool runs sub-agents **in the background by default**. Every sub-agent the skill dispatches uses `run_in_background: false`, and wave parallelism comes from several Agent calls in one message. Never end the turn "waiting for a notification": in headless sessions (`claude -p`) and inside autopilot stage agents, that kills pending sub-agents. The [benchmark](Model-Benchmark) caught an `/execute` losing 5 of them.
+
+**Stage agents (autopilot):** `pm-stage-workhorse` (Sonnet · high) and `pm-stage-reasoning` (Fable · high) carry `model` **and** `effort` in their frontmatter. See [Mode: /autopilot](Mode-autopilot).
+
+**Workflow tool (opt-in only):** if the session has the Workflow tool and the user **explicitly asked** for multi-agent orchestration ("ultracode", "use a workflow"), `/execute` waves can run via `pipeline()` (implementer → validator per issue, no barrier between issues). Never without that opt-in — the plain Agent tool covers the default case. Don't use Workflow for the autopilot: workflow agents lack the Agent tool.
 
 ---
 
@@ -189,14 +193,37 @@ Show an install recommendation at most **once per session** — not on every com
 
 ---
 
-## Model Advisor — recommend the model before each stage
+## Model Advisor — model and effort per stage (measured)
 
-Each mode has a different **work profile** — divergence/reasoning vs. mechanical execution. Running the right model saves cost without losing quality, and raises quality where it matters. **Before instructing the user to open a new session (`/clear` + next mode), the skill emits a model recommendation for the next stage.**
+The recommendation is **measured**. A benchmark ran every mode of the skill on a frozen fixture, with blind judges, hidden tests and planted vulnerabilities/bugs (full results: [Model Benchmark](Model-Benchmark)). Model names change, so re-measure with `evals/model-bench/` instead of assuming.
 
-Tiers (current model names are a **reference** — anchor on the tier, not the version):
+| Stage | econ | balanced (default) | max |
+|---|---|---|---|
+| discover, init | Sonnet 5 · high | Sonnet 5 · high | init: Opus 5.5 · xhigh |
+| spec, plan, execute, verify, secure, ship | Sonnet 5 · high | Sonnet 5 · high | Sonnet 5 · high |
+| break | Sonnet 5 · high | Sonnet 5 · high | Fable 5.1 · high |
+| issue with `Model hint: Opus/Fable` | no escalation | Opus 5.5 · high | Fable 5.1 · high |
+| autopilot `max_stages` / usage-window brake | 12 / 60% | 30 / 80% | 60 / 90% |
 
-| Tier | Current models | Sweet spot |
-|---|---|---|
+What drove it:
+- Sonnet 5 · high was 1st or 2nd on every stage at the lowest cost.
+- **Effort mattered more than the model.** Opus xhigh cost 2–3× more than Opus medium with no consistent gain.
+- Opus 5.5 · medium was the fastest but lost fidelity on spec.
+- Fable only won break (+3 points at 2.7× the cost).
+- Haiku fabricated "done" markers.
+
+**Where it shows up:**
+- **Manual mode:** the `Model:` line of the Handoff Block, with the effort, e.g. `Sonnet 5 · effort high (/model sonnet)`.
+- **[Autopilot](Mode-autopilot):** the conductor routes by the table on its own.
+
+**Automatic Model Routing (inside `/execute`):** the Agent tool accepts a per-call `model` override. An issue with `Model hint: Opus/Fable` is dispatched with the model from the matching row (balanced `opus`, max `fable`, econ none), so there is no session switching mid-sprint. The per-call override **wins** over the registered agent's frontmatter `model:`.
+
+Rules:
+- **Recommend, don't force.** One line in the handoff.
+- Cite the per-issue caveat **only** when an issue has `Model hint` ≠ default.
+- If the user asks "which model should I run?", answer from the table, including the effort.
+
+---|---|---|
 | **Heavy reasoning** | Opus, Fable | Architectural decisions, ambiguous trade-offs, **prompt engineering** (system prompts, agents, DSLs), new domains, hard debugging |
 | **Balanced (workhorse)** | Sonnet | Implementing well-specified issues, mechanical refactors, writing tests — the bulk of `/execute` |
 | **Fast/cheap** | Haiku | Trivial edits, lookups, formatting |

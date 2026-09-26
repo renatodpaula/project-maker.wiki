@@ -33,7 +33,7 @@ For `--quick` scope, `/plan` is skipped — the issue is simple enough to implem
 
 ## Handoff
 
-At the end, the skill emits a **model recommendation** for `/execute` respecting the issue's `Model hint` ([Model Advisor](Harness-Engineering#model-advisor--recommend-the-model-before-each-stage)).
+At the end, the skill emits a **model recommendation** for `/execute` respecting the issue's `Model hint` ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage-measured)).
 
 ---
 

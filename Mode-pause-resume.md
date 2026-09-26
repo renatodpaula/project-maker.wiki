@@ -59,4 +59,4 @@ This is also the **Session Loading Order** that runs at the start of every comma
 
 ---
 
-← [Mode: /build](Mode-build) · [Harness Engineering →](Harness-Engineering)
+← [Mode: /build](Mode-build) · [Mode: /autopilot →](Mode-autopilot)

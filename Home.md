@@ -27,6 +27,8 @@ discover → init → spec → break → plan → execute → verify → secure 
 | [Mode: /ship](Mode-ship) | Push + auto-generated pull request |
 | [Mode: /build](Mode-build) | Shortcut: plan + execute for isolated issues |
 | [Mode: /pause and /resume](Mode-pause-resume) | Cross-session continuity via STATE.md |
+| [Mode: /autopilot](Mode-autopilot) | **v3.2** — conductor runs every stage in a fresh sub-agent; stops only for your decisions |
+| [Model Benchmark](Model-Benchmark) | **v3.2** — measured model + effort per stage, cost and usage-window consumption |
 | [Harness Engineering](Harness-Engineering) | Rules that make AI output trustworthy |
 | [Artifacts Reference](Artifacts-Reference) | Every file the skill produces |
 
@@ -48,7 +50,26 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 /project-maker spec
 /project-maker execute docs/sprints/SPRINT-001-auth.md
 /project-maker ship
+
+# v3.2 — hands-off: one fresh sub-agent per stage, no manual /clear
+/project-maker autopilot --until sprint --profile balanced
 ```
+
+---
+
+## What's new in v3.2
+
+- **[Autopilot mode](Mode-autopilot)** (opt-in). Your session becomes a conductor that runs each stage in a fresh sub-agent, with the right model and effort, and replaces the `/clear` + paste loop.
+  - It stops only for real decisions, batched into two screens: start and post-break.
+  - Push/PR happen only through the conductor; the optional guard hook blocks sub-agents from pushing.
+  - It is resumable after `/clear`, compaction or a usage-limit reset.
+- **[Measured model routing](Model-Benchmark).**
+  - Every stage was benchmarked across Fable 5.1, Opus 5.5 (xhigh/medium), Sonnet 5 and Haiku 4.5. Sonnet 5 · high is the default everywhere.
+  - Profiles `econ | balanced | max`.
+  - Per-stage consumption, as % of a 5-hour usage window.
+- **Foreground dispatch.** Sub-agents are never left in the background: the benchmark caught a headless `/execute` losing 5 of them.
+- **Idempotent `/execute`.** It reuses the branch, skips delivered issues, and commits planning and close docs.
+- **Usage-window brake.** One statusline line lets the autopilot pause before exhausting your 5-hour window.
 
 ---
 
@@ -64,4 +85,4 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 
 ---
 
-v3.1 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)
+v3.2 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)

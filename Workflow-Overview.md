@@ -17,7 +17,11 @@
 /ship      → pull request                          push + rich auto-PR         (when remote exists)
 /build     → shortcut: plan + execute              isolated small issues       (Small/Medium)
 /pause /resume → STATE.md snapshot                cross-session continuity    (anytime)
+/autopilot → conductor, 1 sub-agent per stage       hands-off, stops only for   (opt-in, Large+)
+                                                   your decisions
 ```
+
+**Two ways to run the same loop:** **manual** (default — each mode ends with the Handoff Block; you `/clear` and paste the next command) or **[autopilot](Mode-autopilot)** (opt-in — the session conducts every stage in a fresh sub-agent with the [measured model per stage](Model-Benchmark); it burns the usage window faster).
 
 **Hierarchy:** `Project → Sprint → Issue`. An issue must fit in one context window — if it doesn't, it's two issues.
 

@@ -50,7 +50,7 @@ The spec is complete when:
 
 ## Handoff
 
-At the end, the skill emits a **model recommendation** for the next session ([Model Advisor](Harness-Engineering#model-advisor--recommend-the-model-before-each-stage)): `/break` is pure reasoning → open it on the reasoning tier (Opus/Fable).
+At the end, the skill emits a **model recommendation** for the next session ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage-measured)): `/break` is pure reasoning → open it on the reasoning tier (Opus/Fable).
 
 ---
 
