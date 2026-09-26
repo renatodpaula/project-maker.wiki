@@ -101,6 +101,10 @@ Claude Code gives your **statusline** the plan usage (`rate_limits.five_hour.use
 
 ## Setup checklist
 
+0. **Stage agents at user level.** Run `bash ~/.claude/skills/project-maker/scripts/install.sh` once, then restart Claude Code. Claude Code only loads agents when a session starts; an agent copied mid-session isn't available (`Agent type '…' not found`). Without the stage agents, each stage falls back to the generic agent and inherits your session's effort.
+
+   **Effort gate (v3.2.1).** The conductor reads `$CLAUDE_EFFORT` before the first stage. If the agents aren't registered and the effort differs from the table (`high` in balanced), it does not dispatch. It asks you to run `/effort high`, to restart and `autopilot resume`, or to continue at an unmeasured effort. The effective effort of each stage is logged in the ledger.
+
 1. **Usage-window brake** — statusline block (`references/autopilot/hooks.md` § *Medidor da janela de uso*).
 2. **Guard** — copy `scripts/pm-guard.sh` to `.claude/hooks/` and register it as a `PreToolUse` Bash hook in `.claude/settings.local.json` (needs `jq`).
 3. **Permissions** — auto mode or `acceptEdits` + allowlist, so a permission prompt doesn't stall a long run. Haiku isn't supported by auto mode, so the autopilot never uses Haiku.

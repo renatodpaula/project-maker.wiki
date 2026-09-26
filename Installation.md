@@ -11,9 +11,21 @@ Clone directly into your Claude Code skills directory:
 
 ```bash
 git clone https://github.com/renatodpaula/project-maker ~/.claude/skills/project-maker
+bash ~/.claude/skills/project-maker/scripts/install.sh   # autopilot stage agents → ~/.claude/agents/
 ```
 
 Restart Claude Code. The skill is now available in every project.
+
+**Why `install.sh`:** Claude Code loads agents only when a session starts. Installing the autopilot stage agents (`pm-stage-workhorse`, `pm-stage-reasoning`) at user level ensures every stage runs at its measured model and effort. It covers every project, including those initialized before v3.2. See [Mode: /autopilot](Mode-autopilot#setup-checklist).
+
+**Update:**
+
+```bash
+git -C ~/.claude/skills/project-maker pull
+bash ~/.claude/skills/project-maker/scripts/install.sh
+```
+
+Then restart Claude Code.
 
 ## Verify
 

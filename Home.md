@@ -40,6 +40,7 @@ discover → init → spec → break → plan → execute → verify → secure 
 ```bash
 # Install
 git clone https://github.com/renatodpaula/project-maker ~/.claude/skills/project-maker
+bash ~/.claude/skills/project-maker/scripts/install.sh
 
 # Use — restart Claude Code first, then in any project:
 /project-maker
@@ -86,4 +87,4 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 
 ---
 
-v3.2 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)
+v3.2.1 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)
