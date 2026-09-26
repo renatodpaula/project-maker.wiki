@@ -54,6 +54,44 @@ Blind-judge mean on a 0–100 scale · cost at API prices · wall time.
 
 The profiles apply to manual mode (in the handoff's `Model:` line) and to the [autopilot](Mode-autopilot).
 
+## Cost profiles — econ, balanced, max
+
+A **profile** is not Claude Code's effort level (low … max). It sets three things:
+1. the model and effort for each stage (table above);
+2. whether issues tagged `Model hint: Opus/Fable` escalate to a stronger model;
+3. the [autopilot](Mode-autopilot)'s consumption brakes.
+
+| | **econ** | **balanced** (default) | **max** |
+|---|---|---|---|
+| Model per stage | Sonnet 5 · high everywhere | Sonnet 5 · high everywhere | Sonnet 5 · high, but **Fable 5.1 on break** and **Opus 5.5 xhigh on init** |
+| Issue with `Model hint: Opus/Fable` | not escalated (stays on Sonnet) | Opus 5.5 · high | Fable 5.1 · high |
+| Autopilot pauses when the 5h window passes | **60%** | 80% | 90% |
+| Autopilot max stages per run | 12 (~1 sprint) | 30 | 60 |
+| 3-sprint project, end to end | ~$33, 1 window split in 2 blocks | ~$33–36, ~1 window | ~$40–43, ~1.2 windows |
+
+**econ and balanced use the same model.** The benchmark found no cheaper model worth using: Haiku broke the skill's rules and fabricated progress. So econ doesn't save by using a weaker model. It saves in three ways:
+- it never escalates hard issues to Opus;
+- it pauses earlier (60%), leaving headroom in the window for your other work;
+- it caps each autopilot run at about one sprint.
+
+**balanced** is the recommendation: top quality at the lowest measured cost. It escalates to Opus only for the rare issues flagged as hard (system prompts, agents, core algorithms).
+
+**max** spends where the benchmark measured a gain, and the gain is small:
+- break on Fable: +3 points at 2.7× the cost (~$8.6 vs $3.2);
+- init on Opus xhigh: 95 vs 89 at ~5× the cost;
+- about +$7 per project in total.
+
+Executing one sprint costs ~20% of the window on **any** profile, because execute runs on Sonnet in all three.
+
+**Where you pick it:**
+- **Autopilot:** `/project-maker autopilot --profile econ|balanced|max`. Without the flag, the T0 screen asks.
+- **Manual mode:** the Handoff Block's `Model:` line always follows balanced. For max, switch the model yourself before `/break` (Fable 5.1, `/effort high`).
+
+**Rule of thumb:**
+- **balanced** day to day;
+- **econ** when the window is tight, or when you want headroom for other work in the same period;
+- **max** only when planning quality (the break) is worth ~3× that stage's cost.
+
 ## Consumption
 
 These numbers come from the plan used in the benchmark. There, 1% of the 5-hour window ≈ **$0.33** at API prices.

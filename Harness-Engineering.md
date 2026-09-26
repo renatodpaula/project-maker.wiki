@@ -205,6 +205,8 @@ The recommendation is **measured**. A benchmark ran every mode of the skill on a
 | issue with `Model hint: Opus/Fable` | no escalation | Opus 5.5 · high | Fable 5.1 · high |
 | autopilot `max_stages` / usage-window brake | 12 / 60% | 30 / 80% | 60 / 90% |
 
+Profiles explained (what econ saves, what max buys, cost per project): [Model Benchmark → Cost profiles](Model-Benchmark#cost-profiles--econ-balanced-max).
+
 What drove it:
 - Sonnet 5 · high was 1st or 2nd on every stage at the lowest cost.
 - **Effort mattered more than the model.** Opus xhigh cost 2–3× more than Opus medium with no consistent gain.

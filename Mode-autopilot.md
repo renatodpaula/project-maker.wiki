@@ -61,7 +61,7 @@ Decisions are **front-loaded** into two screens, so the long tail (execute → v
 
 | Screen | What it asks |
 |---|---|
-| **T0 — start** | How far (1 sprint / planning only / all sprints) · push/PR policy (ask / auto draft PR / local only) · UAT (per sprint / automated only) · cost profile |
+| **T0 — start** | How far (1 sprint / planning only / all sprints) · push/PR policy (ask / auto draft PR / local only) · UAT (per sprint / automated only) · cost profile ([econ / balanced / max](Model-Benchmark#cost-profiles--econ-balanced-max)) |
 | **G1 — after `/break`** | Packages tagged `[SUS]`/`[ASSUMED]` (one multi-select), `[SLOP]`, required env vars/secrets (you fill `.env.local` outside the chat), high-risk assumptions, plus a consumption estimate |
 
 Other stops:
