@@ -28,7 +28,8 @@ discover → init → spec → break → plan → execute → verify → secure 
 | [Mode: /build](Mode-build) | Shortcut: plan + execute for isolated issues |
 | [Mode: /pause and /resume](Mode-pause-resume) | Cross-session continuity via STATE.md |
 | [Mode: /autopilot](Mode-autopilot) | **v3.2** — conductor runs every stage in a fresh sub-agent; stops only for your decisions |
-| [Model Benchmark](Model-Benchmark) | **v3.2** — measured model + effort per stage, cost and usage-window consumption |
+| [Model Benchmark](Model-Benchmark) | **v3.2** — measured model + effort per stage, cost profiles, usage-window consumption |
+| [Benchmark Report 2026-09](Benchmark-Report-2026-09) | **v3.2** — full report: every run, every judge score, defects, planted vulns/bugs, autopilot E2E, incidents, limitations |
 | [Harness Engineering](Harness-Engineering) | Rules that make AI output trustworthy |
 | [Artifacts Reference](Artifacts-Reference) | Every file the skill produces |
 

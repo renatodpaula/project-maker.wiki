@@ -1,6 +1,6 @@
 # Model Benchmark
 
-> New in **v3.2**. The per-stage model routing is **measured, not guessed**. Harness and raw results live in the repo at `evals/model-bench/`.
+> New in **v3.2**. The per-stage model routing is **measured, not guessed**. Harness and raw results live in the repo at `evals/model-bench/`. **Full report** (every run, per-judge scores, defects, incidents, limitations): [Benchmark Report 2026-09](Benchmark-Report-2026-09).
 
 Reference run: **2026-09-25/26**, Claude Code **2.1.282**.
 
