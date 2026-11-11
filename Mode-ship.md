@@ -30,6 +30,8 @@ If any check fails → stops with a clear error message pointing to what needs t
 git push origin sprint/SPRINT-001-auth --set-upstream
 ```
 
+If the push is refused by the `pm-pre-push` hook, there is an autopilot run active or paused in this project. The hook's message carries the command with the run token; it is used only after you confirm the push.
+
 ### Step 3 — Build PR body
 
 Assembles a rich PR body from sprint artifacts:
@@ -53,6 +55,8 @@ gh pr create \
   --base main \
   --head sprint/SPRINT-001-auth
 ```
+
+`--base` is `main`, or the branch of the sprint this one depends on when that PR is not merged yet (stacked PRs).
 
 ### Step 5 — Review and tracking
 

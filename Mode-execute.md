@@ -21,7 +21,7 @@ Reads living docs before any work:
 3. `KNOWLEDGE.md` — applicable patterns and gotchas
 4. `Constitution.md` + `steering/` — base project context
 
-**Model Advisor / Routing:** scans each issue's `Model hint`. If any is `Opus/Fable`: with per-agent model override available, those issues are auto-dispatched with the model from the routing table (balanced `opus`, max `fable`) and the skill just informs it; otherwise it warns the user to consider switching model for those issues. Never blocks ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage-measured)).
+**Model Advisor / Routing:** scans each issue's `Model hint`. Issues tagged `Opus/Fable` are dispatched with the model from the routing table (balanced `opus`, max `fable`, econ stays on `sonnet`). Never blocks ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage)).
 
 ### Step 1 — Isolated branch
 
@@ -40,34 +40,64 @@ git checkout sprint/SPRINT-001-auth 2>/dev/null || git checkout -b sprint/SPRINT
 
 ### Step 2 — Wave-based implementation loop
 
-For each wave in the sprint:
+For each wave in the sprint, all implementers are dispatched in **one message**. Sub-agents report by notification; the orchestrator waits for each one and never closes the mode with a child pending (**dispatch and wait**, v3.3). There is **no barrier between issues**: each issue's validator starts as soon as its own implementer returns.
 
-**Parallel issues `[P]`** — spawned as independent sub-agents simultaneously: all implementers of the wave in **one message**, each Agent call with `run_in_background: false` (foreground), then all validators the same way.  
-**Sequential issues `[S]`** — run one at a time.
+**Before delegating an issue (phase gates):** stack and contracts respected, every `Done when` has a sensor in `Tests` (Nyquist), packages checked against the Package Legitimacy Audit, and no wall-clock criteria (a "responds in <2s" is proven by a relative measure, not a `sleep`, because a loaded machine fails a correct test).
 
 For each issue, the loop is:
 
 ```
 Implementer sub-agent
   → reads issue definition + minimal context
+  → writes each new test first and runs it: RED PROOF (command + failing line)
   → implements
-  → returns: status, files changed, gate result, spec deviations
+  → returns: status, ALL files changed, red proof, gate result, spec deviations
 
-Validator sub-agent (independent, fresh context)
-  → reads issue + implementation
-  → runs gate command
-  → scores: threshold 80, gate 0/1
-  → reports: pass / fail + gaps
+Validator sub-agent (independent, fresh context, no Write/Edit)
+  → runs `git status --porcelain` and the diff itself
+      a changed file outside the declared list (and outside sibling issues) = gap
+  → runs the gate command ITSELF; its exit code is the one that counts
+  → checks: Done when × diff, tests prove something, spec/contracts,
+            conventions, regressions, stubs
+  → verdict: pass | fail | inconclusive, with yes/no criteria and gaps
 
-If fail → implementer tries again (max 3 attempts)
-If fail after 3 attempts → STUCK → write to STATE.md → ask human
+pass          → the ORCHESTRATOR commits only this issue's files (1 commit per issue)
+fail          → implementer retries with the gaps (max 3 attempts; attempt 3 one model tier up)
+inconclusive  → the gate broke only because of a sibling issue's half-written file:
+                not an attempt; the validator is redispatched when the sibling closes
+3 fails       → STUCK → write to STATE.md → ask human
 ```
 
+**Why the validator runs the gate (v3.4).** Until v3.3 it received the result the implementer reported and a diff limited to the files the implementer declared. An implementer could report a pass that never happened, or change a file and leave it off the list. The reported result is now only a claim to compare against.
+
+**No score.** The 0–100 score with a threshold of 80 is gone. Pass needs every criterion met: gate exit 0, no undeclared file, every `Done when` evidenced, tests that prove the behaviour, no stub, no loosened existing test. One "no" fails the issue.
+
+**End of wave:** `git status --porcelain` must be empty (apart from the living docs the orchestrator writes). A leftover is a file no issue declared: its issue is re-validated; it is neither committed for convenience nor deleted.
+
+**A sub-agent that does not come back, or returns an API error:** the orchestrator watches `git status`/`git log` for a few minutes before redispatching. Files changing means it is alive. Redispatching over a live agent puts two writers on the same files.
+
+**Choosing the implementer:**
+
+| Issue touches | Agent |
+|---|---|
+| UI components (`.tsx`, `.vue`, `.svelte`) | `component-writer` |
+| Server actions, server logic | `action-writer` |
+| State/effect hooks | `hook-writer` |
+| Schema, migrations, models | `model-writer` |
+| API routes, endpoints | `route-writer` |
+| External integrations | `integration-writer` |
+| Test files | `test-writer` |
+| Anything else (CLI, library, script, pipeline, infra, mobile) | `general-purpose`, with the enriched issue as the prompt |
+
+The specialized writers assume a web stack. Outside it the generic agent with the enriched issue does better than a writer carrying another stack's instructions.
+
 **Dispatch (preference order):**
-1. **Registered agent** — if the agent exists in the project's `.claude/agents/` (installed by `/init` Step 4), dispatch via `subagent_type` (e.g. `component-writer`). Frontmatter handles tools and default model.
+1. **Registered agent** — listed in the Agent tool, either under the plain name (copied into `.claude/agents/` by `/init`) or with the plugin prefix (`project-maker:component-writer`).
 2. **Fallback** — read `references/agents/[name].md` from the skill and use it as a generic sub-agent's prompt.
 
-**Model Routing:** if the issue has `Model hint: Opus/Fable` and the Agent tool supports a `model` override, pass the model from the routing table's "issue with Model hint" row (balanced `opus`, max `fable`, econ none) for *this issue's* dispatch only. `Sonnet` or no hint → no override, inherits the session default. Applies to both dispatch modes. The per-call override wins over the registered agent's frontmatter `model:`.
+**Explicit dispatch (v3.3):** every Agent call carries `model` and `effort`. An issue with `Model hint: Opus/Fable` gets the model from the routing table; the rest get `model: "sonnet"`, `effort: "high"`. Nothing inherits the session's model. The per-call value wins over the agent's frontmatter.
+
+**Worktree isolation (opt-in, manual mode only):** by default the implementers of a wave share the sprint tree, which the file-collision check makes safe. With `isolation: "worktree"`, each implementer commits in its own worktree and the orchestrator cherry-picks after the validator's pass.
 
 ### Sub-agent context
 
@@ -124,13 +154,14 @@ Never continue trying with minor variations. Infinite loops consume tokens and m
 
 ## Gate Check rule
 
-Every issue has a `Gate` field with a shell command. The agent **cannot** mark an issue as done without:
+Every issue has a `Gate` field with a shell command. An issue only closes when:
 
-1. Running the gate command
-2. Getting exit code **0**
-3. Recording the result in the issue Summary
+1. The **validator** ran the gate command itself (the implementer's reported result is a claim, not evidence)
+2. It got exit code **0**
+3. It checked `git status` against the declared `Files changed`: an undeclared changed file fails the issue
+4. The result is recorded in the issue Summary
 
-Gate failure → try to fix → max 3 attempts → if still failing → blocker + human intervention.  
+Gate failure → fix → max 3 attempts → if still failing → blocker + human intervention.  
 **Never fabricate a "pass".**
 
 ---

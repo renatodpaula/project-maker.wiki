@@ -6,7 +6,9 @@
 /discover  → brief.md                              guided brainstorming        (Complex)
 /init      → steering/ + Constitution.md           project memory bank         (Medium+)
              + STATE.md + DECISIONS.md + KNOWLEDGE.md
-/spec      → Spec.md (EARS notation)               structured requirements      (Medium+)
+             + pointer block in CLAUDE.md
+/spec      → Spec.md, or docs/specs/FEAT-NNN-*.md  structured requirements,     (Medium+)
+             for a feature (EARS)                   approved before /break
 /break     → docs/research.md + docs/data-model.md decompose into work         (Large+)
              + docs/contracts/ + docs/sprints/
              + docs/issues/ + PRD.md
@@ -25,7 +27,9 @@
 
 **Hierarchy:** `Project → Sprint → Issue`. An issue must fit in one context window — if it doesn't, it's two issues.
 
-**Canonical locations:** planning artifacts live under `docs/` by default; living docs, `Spec.md` and `Constitution.md` stay at the project root. An existing project convention wins and is recorded in `steering/structure.md`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
+**Canonical locations:** planning artifacts live under `docs/` by default; living docs, the project `Spec.md` and `Constitution.md` stay at the project root; each feature spec is its own file in `docs/specs/`. An existing project convention wins and is recorded in `steering/structure.md`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
+
+**State from disk, not from memory (v3.4):** `python3 <skill-dir>/scripts/pm.py status` lists sprints, issues, UAT and SECURITY; `pm.py next` validates the next command before a mode shows it. See [Harness Engineering](Harness-Engineering#deterministic-sensors--scriptspmpy).
 
 **Closing loop rule:** After a sprint passes the milestone gate:  
 `/verify` (if user-facing) → `/secure` (if touches auth/data/input) → `/ship`.  

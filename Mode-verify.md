@@ -21,6 +21,12 @@ Before running individual test cases, verifies the environment is actually worki
 
 If smoke test fails → diagnose → fix → re-verify smoke test before continuing.
 
+### Step 1.5 — Automate first (v3.4)
+
+Before asking you anything, the agent runs every test a machine can check: CLI and HTTP directly; for a web UI, an automated browser (the `playwright-skill` skill or the project's own Playwright) to navigate, fill, click, read the result and take a screenshot. Each one is marked `auto-pass` or recorded as a gap with evidence.
+
+Only **perception** tests are left for you (looks, spacing, tone of error messages), ideally with the screenshot already attached. A UAT that asks a human what a script could check wastes attention and misses what was not tested carefully.
+
 ### Step 2 — Run tests one at a time
 
 Presents one test scenario to the user at a time:

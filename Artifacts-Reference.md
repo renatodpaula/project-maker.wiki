@@ -2,7 +2,7 @@
 
 Every file Project Maker produces, organized by phase.
 
-> **Canonical locations (v3.1):** planning artifacts live under `docs/` by default; living docs, `Spec.md` and `Constitution.md` stay at the project root. An existing project convention wins and is recorded in `steering/structure.md`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
+> **Canonical locations:** planning artifacts live under `docs/` by default; living docs, the project `Spec.md` and `Constitution.md` stay at the project root; each feature spec is its own file in `docs/specs/` (v3.4). An existing project convention wins and is recorded in `steering/structure.md`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
 
 ---
 
@@ -23,6 +23,7 @@ Every file Project Maker produces, organized by phase.
 | `DECISIONS.md` | `/init`, append-only by all modes | Low | Architectural decisions with context and consequences |
 | `KNOWLEDGE.md` | `/init`, updated at sprint end | Medium | Patterns, anti-patterns, cross-sprint gotchas |
 | `PRD.md` | `/break`, updated by `/execute` | Medium | Living product doc with issue traceability |
+| `CLAUDE.md` (pointer block) | `/init` appends 4 lines | Low | Tells every session and sub-agent where the workflow's files are |
 
 ---
 
@@ -45,8 +46,10 @@ Every file Project Maker produces, organized by phase.
 
 | File | Produced by | Purpose |
 |---|---|---|
-| `Spec.md` | `/spec` | Functional requirements in EARS notation with acceptance criteria |
-| `context.md` | `/spec` (Discuss phase) | Decisions on gray areas identified during spec |
+| `Spec.md` | `/spec new` | Project spec: `Status` (draft/approved), out of scope, `REQ-N` requirements in EARS, surfaces, behaviours |
+| `context.md` | `/spec new` (Discuss phase) | Decisions on gray areas identified during spec |
+| `docs/specs/FEAT-NNN-slug.md` | `/spec feature` | One spec per feature, same format. Never overwrites `Spec.md` |
+| `docs/specs/FEAT-NNN-slug.context.md` | `/spec feature` (Discuss phase) | Gray-area decisions for that feature |
 | `docs/research.md` | `/break` | Technical research + Package Legitimacy Audit table |
 | `docs/data-model.md` | `/break` | Entities, schemas, relationships |
 | `docs/contracts/` | `/break` | API specifications (endpoints, payloads, responses) |
@@ -58,7 +61,7 @@ Every file Project Maker produces, organized by phase.
 | File | Produced by | Purpose |
 |---|---|---|
 | `docs/sprints/SPRINT-NNN-*.md` | `/break` | Sprint with Goal, Success Criteria, Issues list, Waves |
-| `docs/issues/prototype/NN-*.md` | `/break` | Atomic UI issue — layout, components, visual states only |
+| `docs/issues/prototype/NN-*.md` | `/break`, only when the spec has a UI | Atomic UI issue — layout, components, visual states only |
 | `docs/issues/functional/NN-*.md` | `/break` | Atomic functional issue — data, APIs, validation, errors |
 
 ### Issue structure
@@ -80,8 +83,10 @@ Sprint / Priority / Parallel flag
 
 ## Summary
 ### Status: Complete | Blocked | Partial
-### Files changed
-### Gate check result
+### Files changed (every file touched; checked against git status)
+### Red proof (per new test: command + failing line before implementing)
+### Gate check result (as run by the validator)
+### Model per attempt
 ### Spec Deviations (or "none")
 ### Issues found
 ```
@@ -97,9 +102,34 @@ Sprint / Priority / Parallel flag
 
 ---
 
-## Skill internals (v3.1 — progressive disclosure)
+## Autopilot
 
-`SKILL.md` is a lean router: scale matrix, workflow map and Harness Rules only. The full playbook of each mode lives in `references/modes/` (one file per mode — discover, init, spec, break, plan, execute, verify, secure, ship, build, pause, resume) and is loaded on demand when that mode runs. Skill self-tests live in `evals/scenarios.md`.
+| File | Produced by | Purpose |
+|---|---|---|
+| `.pm-autopilot/ledger.md` | conductor | Run state: cursor, in-flight stage, decision inbox, per-stage log. Git-excluded |
+| `.pm-autopilot/guard.log` | `pm-guard.sh` | One line per denied command |
+| `.pm-autopilot/pr-body-SPRINT-NNN.md`, `pr-title-SPRINT-NNN.txt` | `/ship --autopilot` | PR drafts the conductor uses |
+| `.git/hooks/pre-push` | you, once per project | `scripts/pm-pre-push.sh`: only the conductor's push passes during a run |
+
+---
+
+## Skill internals
+
+`SKILL.md` is a lean router (under 500 lines, enforced by `scripts/lint-skill.sh` in CI): scale matrix, workflow map and Harness Rules. The rest is loaded on demand:
+
+| Path | What it is |
+|---|---|
+| `references/modes/` | One playbook per mode |
+| `references/autopilot/` | Stage contract, ledger template, hooks (guard and usage brake) |
+| `references/agents/` | Writers, validator, stage agents |
+| `references/model-advisor.md` | Benchmark numbers, cost per stage, profile choice, limits of what was measured |
+| `references/harness-notes.md` | Harness probes per Claude Code version, lessons from real runs |
+| `scripts/pm.py` | Deterministic sensors: `next`, `status`, `coverage`, `waves` |
+| `scripts/pm-guard.sh`, `scripts/pm-pre-push.sh` | Two-layer autopilot guard |
+| `scripts/test-pm.sh`, `scripts/test-pm-guard.sh`, `scripts/lint-skill.sh` | Suites run by CI |
+| `.claude-plugin/`, `hooks/` | Plugin manifest and guard hook registration |
+| `evals/scenarios.md` | Manual self-test scenarios (not run by CI) |
+| `evals/model-bench/` | Benchmark harness, hidden tests, no-skill baseline command |
 
 ---
 

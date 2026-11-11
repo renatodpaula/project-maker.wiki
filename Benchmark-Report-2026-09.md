@@ -1,5 +1,7 @@
 # Benchmark Report — 2026-09
 
+> **Historical report, kept as written for v3.2.** Two things changed since: the "foreground dispatch" rule became "dispatch and wait" in v3.3, and v3.4 lists the limits of this benchmark (no control run without the skill, ceiling effect on `/execute`, one fixture) in [Model Benchmark](Model-Benchmark#limits-of-what-was-measured).
+
 > The complete report behind the [Model Benchmark](Model-Benchmark) summary. It covers every run, every judge score, the concrete defects that decided the rankings, and the incidents and limitations of the run.
 >
 > Run on **2026-09-25/26** with Claude Code **2.1.282**. The harness lives in the repo at `evals/model-bench/`.

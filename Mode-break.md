@@ -1,6 +1,6 @@
 # Mode: /break
 
-**When to use:** `--feature-large` and `--epic`. Decomposes the spec into concrete, executable work.
+**When to use:** `--feature-large` and `--epic`. Decomposes an **approved** spec (or the PRD backlog) into concrete, executable work.
 
 ## What it produces
 
@@ -10,7 +10,7 @@
 | `docs/data-model.md` | Entities, schemas, relationships |
 | `docs/contracts/` | API specifications (endpoints, payloads, responses) |
 | `docs/sprints/SPRINT-NNN-*.md` | Sprint with Goal, Success Criteria, Issues list, Waves |
-| `docs/issues/prototype/NN-*.md` + `docs/issues/functional/NN-*.md` | Atomic implementation units |
+| `docs/issues/prototype/NN-*.md` (only when the spec has a UI) + `docs/issues/functional/NN-*.md` | Atomic implementation units |
 | `PRD.md` (root) | Living product doc with issue traceability |
 
 Paths follow the [canonical locations rule](Harness-Engineering#canonical-artifact-locations) — `docs/` by default, existing project convention wins.
@@ -38,6 +38,14 @@ Every external package recommendation is tagged:
 | `[SLOP]` | Does not exist / high confidence of hallucination or malicious registration | **Blocked.** Never install, never silently substitute |
 
 This is defense against *slopsquatting* — attackers registering AI-hallucinated package names on purpose.
+
+---
+
+## Prototype issues only when there is a UI (v3.4)
+
+A project without screens (CLI, library, API, data pipeline, automation) skips prototype issues: every issue is functional. With a UI, there is one prototype issue per page, visual only.
+
+**Vertical slice first.** The first sprint delivers a thin path that really runs end to end (one screen or command → logic → persisted data → response), not a whole layer. Sprints are not split into "all prototypes" and then "all logic": each one joins the prototype and the functional issues of the same flow, so integration errors show up in sprint 1.
 
 ---
 
@@ -104,18 +112,32 @@ Issues marked `[P]` in the same wave run in parallel. Issues marked `[S]` run se
 
 ---
 
+## Closing sensors (v3.4)
+
+Before the handoff, `/break` runs two deterministic checks:
+
+```bash
+python3 <skill-dir>/scripts/pm.py coverage [spec]          # every REQ-N has an issue that implements it?
+python3 <skill-dir>/scripts/pm.py waves docs/sprints/SPRINT-NNN-slug.md   # one per sprint
+```
+
+- `coverage` exits 1 listing requirements with no issue and `Implements` headers citing a requirement that does not exist. The missing issue is created, or the requirement goes to the PRD backlog with a reason.
+- `waves` exits 1 on two issues of the same wave touching the same file, or an issue left out of every wave. File collisions can only be checked once `/plan` has filled in the file lists, so `/plan` of a sprint runs it again.
+
+---
+
 ## Model hint (per issue)
 
-Every issue gets a `Model hint` classifying the model tier recommended to implement it ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage-measured)):
+Every issue gets a `Model hint` classifying the model tier recommended to implement it ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage)):
 
 - **`Sonnet`** (default) — well-specified issue, direct implementation, mechanical refactor, test writing
 - **`Opus/Fable`** — **prompt-engineering-heavy** (writing system prompts, designing agents/DSLs) or **reasoning-heavy** (core algorithm, embedded architectural decision), with a one-sentence justification
 
-`/execute` reads these hints: with per-agent model override available, flagged issues are auto-dispatched with the model from the routing table; otherwise the user gets an explicit per-issue caveat.
+`/execute` reads these hints: flagged issues are dispatched with the model from the routing table.
 
 ## Handoff
 
-At the end, the skill emits a **model recommendation** for `/execute`: Sonnet 5 · high as default (measured — see [Model Benchmark](Model-Benchmark)), plus the list of issues whose `Model hint` is `Opus/Fable`.
+At the end, the skill emits a **model recommendation** for `/execute`: Sonnet · high as default (see [Model Benchmark](Model-Benchmark), including its limits), plus the list of issues whose `Model hint` is `Opus/Fable`.
 
 ---
 

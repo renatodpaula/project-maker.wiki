@@ -2,7 +2,7 @@
 
 > The model is just the LLM. The harness is everything around it — on-disk state, verification sensors, delegation rules, and gates that make the model's output trustworthy.
 
-These rules are non-negotiable. Every mode follows them.
+Every mode follows these rules. Each one exists because its absence already caused a concrete failure.
 
 ---
 
@@ -24,7 +24,8 @@ Three live files with different churn rates and purposes. **Never mix content be
 
 Every artifact has exactly one home — two sessions must never create the same artifact in different directories.
 
-- **Project root:** `STATE.md`, `DECISIONS.md`, `KNOWLEDGE.md`, `PRD.md`, `Spec.md`, `Constitution.md`, `brief.md`, `context.md`, `steering/`.
+- **Project root:** `STATE.md`, `DECISIONS.md`, `KNOWLEDGE.md`, `PRD.md`, `Constitution.md`, `brief.md`, `steering/`.
+- **Specs (v3.4):** the project spec (`/spec new`) is `Spec.md` at the root, with `context.md` next to it. Each feature (`/spec feature`) is its own file, `docs/specs/FEAT-NNN-slug.md`, with its Discuss output in `docs/specs/FEAT-NNN-slug.context.md`. A new feature never overwrites `Spec.md` or another feature's spec.
 - **`docs/` (default):** planning artifacts — `docs/research.md`, `docs/data-model.md`, `docs/contracts/`, `docs/sprints/`, `docs/issues/`.
 - **Per sprint:** UAT and SECURITY reports sit next to their sprint — `docs/sprints/SPRINT-NNN-uat.md`, `docs/sprints/SPRINT-NNN-SECURITY.md`. In `--quick`, next to the issue.
 
@@ -44,13 +45,15 @@ At the start of every command, before any step:
 6. Load `steering/CONCERNS.md` **only if** the active feature/issue touches a file or area listed in it
 7. Load specific spec/sprint/issue/contract on-demand — never preemptively
 
-**Target:** <40k tokens of active context. **Reserve:** 160k+ for work, reasoning, and output.
+**The project's `CLAUDE.md`** is already in the context of every session and sub-agent. `Constitution.md` and `steering/` do not repeat it, and `/init` leaves a short pointer block in it.
+
+Most of the window stays free for work, reasoning and output. The model cannot count its own tokens, so the practical rule is: load only what the current task consumes, and pass **paths**, not content, to sub-agents.
 
 ---
 
 ## Context Loading Strategy
 
-**Base load (~15k tokens):** Constitution.md, steering/, STATE.md, PRD.md when relevant.
+**Base load:** Constitution.md, steering/, STATE.md, PRD.md when relevant.
 
 **On-demand load:**
 - `references/modes/[mode].md` — only the mode about to run (since v3.1, `SKILL.md` is a lean router; each mode's full playbook lives in `references/modes/` — progressive disclosure)
@@ -71,7 +74,7 @@ At the start of every command, before any step:
 
 ## Knowledge Verification Chain
 
-When researching, designing, or making any technical decision, follow this strict order. **Never skip steps.**
+When researching, designing, or making any technical decision, follow this order:
 
 1. **Codebase** — existing code and conventions already in use
 2. **Project docs** — README, docs/, inline comments, steering/
@@ -80,15 +83,14 @@ When researching, designing, or making any technical decision, follow this stric
 5. **Flag as uncertain** — "I'm not sure about X, here's my reasoning, but verify"
 
 **Rules:**
-- Never jump to step 5 if 1-4 are available
-- Step 5 is ALWAYS flagged as uncertain, never presented as fact
-- **NEVER assume or fabricate.** If you didn't find an answer, say "I don't know" or "I didn't find documentation for this." Inventing APIs, patterns, or behaviors causes cascading failures in design → tasks → implementation. **Uncertainty is always preferable to fabrication.**
+- Step 5 only applies when 1–4 did not settle it, and it is flagged as uncertain, not presented as fact.
+- No answer found: say "I don't know" or "I didn't find documentation for this." An invented API or behaviour contaminates design, issues and implementation in cascade; declared uncertainty costs one question.
 
 ---
 
 ## Sub-Agent Delegation
 
-The orchestrator stays lean (<40k tokens). Heavy work runs in isolated sub-agents that start clean. This defeats context rot.
+The orchestrator stays lean. Heavy work runs in isolated sub-agents that start clean. This defeats context rot.
 
 | Activity | Delegate? | Reason |
 |---|---|---|
@@ -97,6 +99,7 @@ The orchestrator stays lean (<40k tokens). Heavy work runs in isolated sub-agent
 | Parallel issues `[P]` | Yes (1 sub-agent per issue) | Only way to achieve real parallelism |
 | Sequential issues | Yes | Keeps implementation artifacts out of main context |
 | Planning, task creation, validation reports | No | Need accumulated context for coherence |
+| `/plan` of a **sprint** | Yes (1 sub-agent per issue, in parallel) | Issues are independent after the one-off external research |
 | Tasks in `--quick` mode | No | Overhead doesn't pay off |
 
 **Minimum context each sub-agent receives:**
@@ -109,31 +112,60 @@ The orchestrator stays lean (<40k tokens). Heavy work runs in isolated sub-agent
 
 **What the sub-agent returns:**
 - **Status**: Complete | Blocked | Partial
-- **Files changed**: list
-- **Gate check result**: pass/fail + counts
+- **Files changed**: every file touched, including lockfiles and config. The validator checks it against `git status`
+- **Red proof**: for each new test, the command and the failing line seen before implementing
+- **Gate check result**: pass/fail + counts (a claim; the validator re-runs the gate)
 - **Spec Deviations**: list or `none`
 - **Issues found**: friction points
 
-**Registered agents vs. pasted prompts:** the skill's specialized agents (`references/agents/`) carry Claude Code frontmatter (`name`, `tools`, `model`). When installed into the project's `.claude/agents/` (done by `/init` Step 4), they become native subagents: tool restrictions are enforced by the harness (the validator has no Write/Edit — direct file edits are blocked; it keeps Bash to run gate commands, so harden further via project permission rules if needed) and each agent gets a default model. Not installed? Fallback: read the `.md` and use it as the prompt of a generic sub-agent. Prefer the registered agent whenever it exists.
+**Registered agents vs. pasted prompts:** the skill's specialized agents (`references/agents/`) carry Claude Code frontmatter (`name`, `tools`, `model`). With the plugin (v3.4) they are registered in every project as `project-maker:<name>`; without it, `/init` copies them into the project's `.claude/agents/`. Either way they are native subagents: tool restrictions are enforced by the harness (the validator has no Write/Edit; it keeps Bash to run the gate, so harden further with project permission rules if needed). Not registered? Fallback: read the `.md` and use it as the prompt of a generic sub-agent.
 
-**Foreground dispatch (hard rule, v3.2):** the Agent tool runs sub-agents **in the background by default**. Every sub-agent the skill dispatches uses `run_in_background: false`, and wave parallelism comes from several Agent calls in one message. Never end the turn "waiting for a notification": in headless sessions (`claude -p`) and inside autopilot stage agents, that kills pending sub-agents. The [benchmark](Model-Benchmark) caught an `/execute` losing 5 of them.
+**Dispatch and wait (v3.3, replaces "foreground dispatch").** The Agent tool delivers results by notification, and an agent may be in the background even when you did not ask for it.
 
-**Stage agents (autopilot):** `pm-stage-workhorse` (Sonnet · high) and `pm-stage-reasoning` (Fable · high) carry `model` **and** `effort` in their frontmatter. See [Mode: /autopilot](Mode-autopilot).
+1. Parallelism = several Agent calls in one message.
+2. If the Agent tool's schema has `run_in_background`, pass `false`. If it does not, don't invent the parameter.
+3. Wait for each sub-agent's notification before using its result. Count: N dispatched, N received.
+4. No closing with a child pending: the Handoff Block and `PM_STAGE_RESULT` only go out after all children returned.
+5. **A child that does not come back (v3.4):** before declaring it dead or redispatching, watch the disk (`git log`, `git status`) for a few minutes. Commits or files changing mean it is alive. When giving up on a child, stop it: an abandoned agent keeps spending.
 
-**Workflow tool (opt-in only):** if the session has the Workflow tool and the user **explicitly asked** for multi-agent orchestration ("ultracode", "use a workflow"), `/execute` waves can run via `pipeline()` (implementer → validator per issue, no barrier between issues). Never without that opt-in — the plain Agent tool covers the default case. Don't use Workflow for the autopilot: workflow agents lack the Agent tool.
+**Explicit dispatch (v3.3).** Every Agent call carries `model` and `effort` from the routing table, even with a registered agent. Without `model`, the generic agent inherits the session's model (a session on Fable would run a whole sprint on Fable); without `effort`, it inherits the dispatcher's. The per-call value wins over the agent's frontmatter.
+
+**Depth.** Maximum chain: session → sub-agent → sub-agent. In the autopilot that is conductor → stage agent → implementer/validator, so the last level explores directly with Grep/Glob/Read instead of delegating.
+
+The probes behind these rules, with the Claude Code version each was checked on, are in the repo at `references/harness-notes.md`.
+
+**Workflow tool (opt-in only):** if the session has the Workflow tool and the user **explicitly asked** for multi-agent orchestration, `/execute` waves can run via `pipeline()`. Never without that opt-in. Don't use Workflow for the autopilot: in the last probe, workflow agents lacked the Agent tool.
 
 ---
 
 ## Gate Check 0/1 (external sensor)
 
-Every issue has a `Gate` field with a shell command. The agent **CANNOT** mark an issue as done without:
+Every issue has a `Gate` field with a shell command. An issue only closes when:
 
-1. Running the gate command
-2. Getting exit code **0**
-3. Recording the result in the issue Summary
+1. The **validator** ran the gate command itself. The result the implementer reported is a claim, not evidence
+2. It got exit code **0**
+3. It checked `git status` against the declared `Files changed`. A changed file that was not declared fails the issue
+4. The result is recorded in the issue Summary
 
-If gate fails → try to fix → max **3 attempts** → if still failing → write blocker to STATE.md with the error + last hypothesis → ask for human intervention.  
+If the gate fails → fix → max **3 attempts** (the third one model tier up) → if still failing → write a blocker to STATE.md with the error and the last hypothesis → ask for human intervention.  
 **Never fabricate a "pass".**
+
+The validator's verdict has no score. Until v3.3 it was a 0–100 number with a threshold of 80, which let one criterion compensate another. Now every criterion must be met, and there is a third verdict, `inconclusive`, for a gate broken only by a sibling issue's half-written file.
+
+---
+
+## Deterministic sensors — `scripts/pm.py`
+
+Added in v3.4. Rules that were prose ("never emit a placeholder", "check that issues in a wave don't collide") are now commands with an exit code. Python standard library only, read-only, run from the project root.
+
+| Command | Checks | Used by |
+|---|---|---|
+| `pm.py next [--expect "<cmd>"]` | The `Next command` in `STATE.md` has no placeholder, every path in it exists, and a mode that needs a target has one | every mode before the Handoff Block; the autopilot conductor after each stage |
+| `pm.py status` | Sprints, issue counts by status, how many are planned, UAT and SECURITY state, and whether the next command is valid | when deciding the next step |
+| `pm.py coverage [spec]` | Every `REQ-N` in the spec has an issue whose `Implements` cites it, and no issue cites a requirement that does not exist | `/break` |
+| `pm.py waves <sprint.md>` | No two issues of the same wave list the same file, every issue of the sprint is in a wave, wave references match real issue files | `/break`, `/plan` of a sprint |
+
+Exit 0 = ok. Exit 1 = the sensor failed, with the reason in one line. Suite: `bash scripts/test-pm.sh`.
 
 ---
 
@@ -143,7 +175,8 @@ Every `Done when` criterion needs an **automated test that proves it**. If the t
 
 - The `Tests` field of the issue lists the sensors. Missing sensor = `MISSING — create first`.
 - The `Gate` field runs those tests. A gate without a real test behind it is a theater gate.
-- Automation-first: if the agent **can** verify via CLI/API, it **must** — human checkpoint confirms *after* automation, never replaces it.
+- **Red proof (v3.4):** a test created in an issue must be seen failing before the implementation; the implementer returns the command and the failing line. A test that never failed proves nothing: it may pass with an empty function.
+- Automation-first: if the agent **can** verify via CLI/API, it **must** — human checkpoint confirms *after* automation, never replaces it. This applies to `/verify`: what an automated browser can check does not become a question to the user.
 
 ---
 
@@ -172,83 +205,57 @@ Models **hallucinate package names** — 2025 research documents ~20% of AI-gene
 When `[P]` issues run in parallel in the same wave:
 - **Only the orchestrator writes** to `STATE.md`, `PRD.md`, `DECISIONS.md`, `KNOWLEDGE.md`. Sub-agents **return** what changed; the orchestrator serializes the writes. Sub-agents never edit living docs directly (avoids read-modify-write races).
 - Issues in the same wave **cannot touch the same source files**. If they collide, they go to different waves or become one issue.
-- Each sub-agent commits only the files of its own issue.
+- **Sub-agents do not commit** when they share the tree: the orchestrator commits each issue after the validator's pass, with `git add` limited to that issue's files (1 commit per issue). Exception: an implementer in an opt-in isolated worktree commits there and the orchestrator cherry-picks.
 
 ---
 
 ## Skill Integrations
 
-Project Maker coexists with other Claude Code skills. Before specific tasks, check if a companion skill is installed and delegate when available.
+Project Maker coexists with other Claude Code skills. Before a task in the table, check if the companion is installed and delegate; otherwise use the fallback.
 
-| Task | Preferred skill (if installed) | Fallback |
+| Task | Preferred (if installed) | Fallback |
 |---|---|---|
-| Web research, scraping | `firecrawl` / `firecrawl-search` / `firecrawl-scrape` | WebSearch / WebFetch |
+| Web research | `firecrawl` | WebSearch / WebFetch |
 | Up-to-date lib docs | `Context7` MCP | Web search |
-| Codebase exploration | `codenavi` | `code-explorer` agent + Grep/Glob |
-| Architecture/flow/ER diagrams | `mermaid-studio` | Mermaid inline in markdown |
-| Security review | `security-review` | Validator + manual checklist |
-| Explicit plan-based work | `claude-mem:make-plan` + `claude-mem:do` | Direct execution |
+| Codebase exploration | `code-explorer` agent (feature-dev) | native `Explore` agent + Grep/Glob |
+| Diagrams | `mermaid-studio` | Mermaid inline in markdown |
+| Security review | `security-review` | the checklist in `references/security-template.md` |
+| Diff review before the PR | `code-review` | per-issue validator |
 
-Show an install recommendation at most **once per session** — not on every command.
+Show an install recommendation at most **once per session**.
 
 ---
 
-## Model Advisor — model and effort per stage (measured)
+## Model Advisor — model and effort per stage
 
-The recommendation is **measured**. A benchmark ran every mode of the skill on a frozen fixture, with blind judges, hidden tests and planted vulnerabilities/bugs (full results: [Model Benchmark](Model-Benchmark)). Model names change, so re-measure with `evals/model-bench/` instead of assuming.
+Default: **Sonnet · high on every stage** (profile `balanced`). The skill uses the aliases `sonnet`, `opus` and `fable`, which Claude Code resolves to the latest version.
+
+The routing comes from a benchmark ([Model Benchmark](Model-Benchmark)). **Read its limits before quoting a number:** one small greenfield fixture, mostly one run per cell, and no control run without the skill.
 
 | Stage | econ | balanced (default) | max |
 |---|---|---|---|
-| discover, init | Sonnet 5 · high | Sonnet 5 · high | init: Opus 5.5 · xhigh |
-| spec, plan, execute, verify, secure, ship | Sonnet 5 · high | Sonnet 5 · high | Sonnet 5 · high |
-| break | Sonnet 5 · high | Sonnet 5 · high | Fable 5.1 · high |
-| issue with `Model hint: Opus/Fable` | no escalation | Opus 5.5 · high | Fable 5.1 · high |
+| discover, spec, plan, verify, secure, ship | Sonnet · high | Sonnet · high | Sonnet · high |
+| init | Sonnet · high | Sonnet · high | Opus · xhigh |
+| break | Sonnet · high | Sonnet · high | Fable · high |
+| execute (orchestrator, implementers, validator) | Sonnet · high | Sonnet · high | Sonnet · high |
+| issue with `Model hint: Opus/Fable` | Sonnet (no escalation) | Opus · high | Fable · high |
+| 3rd attempt of an issue (escalation on failure) | one tier up | one tier up | one tier up |
 | autopilot `max_stages` / usage-window brake | 12 / 60% | 30 / 80% | 60 / 90% |
+
+Escalation goes `sonnet` → `opus` → `fable`, only on the third attempt of the fix loop. Escalation by hint and by failure were **not measured**: they are cheap insurance, not a result.
 
 Profiles explained (what econ saves, what max buys, cost per project): [Model Benchmark → Cost profiles](Model-Benchmark#cost-profiles--econ-balanced-max).
 
-What drove it:
-- Sonnet 5 · high was 1st or 2nd on every stage at the lowest cost.
-- **Effort mattered more than the model.** Opus xhigh cost 2–3× more than Opus medium with no consistent gain.
-- Opus 5.5 · medium was the fastest but lost fidelity on spec.
-- Fable only won break (+3 points at 2.7× the cost).
-- Haiku fabricated "done" markers.
-
 **Where it shows up:**
-- **Manual mode:** the `Model:` line of the Handoff Block, with the effort, e.g. `Sonnet 5 · effort high (/model sonnet)`.
-- **[Autopilot](Mode-autopilot):** the conductor routes by the table on its own.
+- **Manual mode:** the `Model:` line of the Handoff Block, with the effort, e.g. `Sonnet · effort high (/model sonnet)`.
+- **[Autopilot](Mode-autopilot):** the conductor routes by the table on its own, passing `model` and `effort` on every call.
 
-**Automatic Model Routing (inside `/execute`):** the Agent tool accepts a per-call `model` override. An issue with `Model hint: Opus/Fable` is dispatched with the model from the matching row (balanced `opus`, max `fable`, econ none), so there is no session switching mid-sprint. The per-call override **wins** over the registered agent's frontmatter `model:`.
+**Model Routing inside `/execute`:** an issue with `Model hint: Opus/Fable` is dispatched with the model from the matching row; the rest go out with `model: "sonnet"`. Every call carries `model` and `effort`, so there is no session switching mid-sprint and nothing inherits the session's model.
 
 Rules:
 - **Recommend, don't force.** One line in the handoff.
 - Cite the per-issue caveat **only** when an issue has `Model hint` ≠ default.
 - If the user asks "which model should I run?", answer from the table, including the effort.
-
----|---|---|
-| **Heavy reasoning** | Opus, Fable | Architectural decisions, ambiguous trade-offs, **prompt engineering** (system prompts, agents, DSLs), new domains, hard debugging |
-| **Balanced (workhorse)** | Sonnet | Implementing well-specified issues, mechanical refactors, writing tests — the bulk of `/execute` |
-| **Fast/cheap** | Haiku | Trivial edits, lookups, formatting |
-
-Per-mode heuristic:
-
-| Mode | Default | Reason |
-|---|---|---|
-| `/discover`, `/spec` | **Reasoning** | High ambiguity; few tokens, but defines everything downstream |
-| `/break` | **Reasoning** | Research + decomposition + issue design is pure reasoning |
-| `/plan` | **Sonnet** | Enriches one issue; escalate if architecturally loaded |
-| `/execute` | **Sonnet** | Well-specified issues. **Exception:** issues with `Model hint` ≠ Sonnet |
-| `/verify`, `/secure` | **Sonnet** | Escalate if the security surface is critical |
-| `/ship` | **Sonnet/Haiku** | Mechanical |
-
-**Per-issue exception:** prompt-engineering-heavy issues (system prompts, agent/DSL design) or reasoning-heavy ones (core algorithm, embedded architectural decision) deserve the reasoning tier **even inside `/execute`**. That signal comes from the `Model hint` field `/break` writes into every issue.
-
-**Automatic Model Routing (inside `/execute`):** the Agent tool accepts a per-call `model` override. When available, the per-issue caveat stops being a warning and becomes routing: the orchestrator runs on Sonnet and dispatches sub-agents with the issue's `Model hint` model — no session switching mid-sprint. The per-call override **wins** over the registered agent's frontmatter `model:` — passing `model: opus` to an agent declared with `model: sonnet` works. The session-level recommendation still applies to the **orchestrator** and to modes without sub-agents (`/spec`, `/break`).
-
-Rules:
-- **Recommend, don't force.** A short note at the end of the mode. If the user already picked a model, don't repeat.
-- Cite the per-issue caveat **only** when an issue has `Model hint` ≠ default.
-- Explicit trigger: if the user asks "which model should I run?", apply this heuristic and answer directly.
 
 ---
 

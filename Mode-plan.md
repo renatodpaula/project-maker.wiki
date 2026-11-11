@@ -1,6 +1,6 @@
 # Mode: /plan
 
-**When to use:** All scopes. Enriches a single issue with research and technical details before implementation.
+**When to use:** All scopes. Enriches an issue, or every pending issue of a sprint, with research and technical details before implementation.
 
 ## Arguments
 
@@ -24,6 +24,15 @@
    - Test scenarios with concrete inputs/outputs
    - Risk flags and gotchas
 
+## Planning a whole sprint in parallel (v3.3)
+
+With a sprint as the target:
+
+1. **Queue:** the sprint's issues that are not enriched yet.
+2. **External research once**, by the orchestrator, written to `docs/research.md`. Sub-agents read it from there.
+3. **Fan-out:** one sub-agent per issue, all in one message (batches of up to 6), each with explicit `model` and `effort`. Each one writes only its own issue file.
+4. **Collision check by the orchestrator:** two issues of the same wave touching the same file → one moves wave or they merge; two issues creating the same utility → one owns it, the other depends on it. `pm.py waves` runs here, now that the file lists exist.
+
 ## When to use /plan vs /break
 
 - `/break` decomposes an entire spec into many issues (design phase)
@@ -33,7 +42,7 @@ For `--quick` scope, `/plan` is skipped — the issue is simple enough to implem
 
 ## Handoff
 
-At the end, the skill emits a **model recommendation** for `/execute` respecting the issue's `Model hint` ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage-measured)).
+At the end, the skill emits a **model recommendation** for `/execute` respecting the issue's `Model hint` ([Model Advisor](Harness-Engineering#model-advisor--model-and-effort-per-stage)).
 
 ---
 

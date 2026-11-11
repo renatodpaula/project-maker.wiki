@@ -1,8 +1,30 @@
 # Model Benchmark
 
-> New in **v3.2**. The per-stage model routing is **measured, not guessed**. Harness and raw results live in the repo at `evals/model-bench/`. **Full report** (every run, per-judge scores, defects, incidents, limitations): [Benchmark Report 2026-09](Benchmark-Report-2026-09).
+> The per-stage model routing comes from measurements, with the limits listed right below. Harness and raw results live in the repo at `evals/model-bench/`. **Full report** (every run, per-judge scores, defects, incidents, limitations): [Benchmark Report 2026-09](Benchmark-Report-2026-09).
 
 Reference run: **2026-09-25/26**, Claude Code **2.1.282**.
+
+## Limits of what was measured
+
+Read this before quoting any number on this page.
+
+- **No control run.** No run has measured the same input **without** the skill. The numbers compare models *inside* the skill; they do not show that the skill beats a plain Claude Code session in plan mode. v3.4 added a `baseline` command for this (below). **It has not been run.**
+- **Ceiling effect on `/execute`.** Both models measured scored 88/88 on the hidden tests, so the suite does not separate them, and probably would not separate the control either.
+- **One fixture:** a small greenfield Node project with zero dependencies, no database and no UI framework. Nothing here covers brownfield, a framework-heavy front end, or a monorepo.
+- **One run per cell** in most of the matrix. The LLM judges disagreed by up to 11 points on the same artifact, and the same model moved 6 points between rounds. A gap under ~5 points is noise.
+- **Judges from the same model family** as the candidates.
+- **Versions:** measured on Fable 5.1, Opus 5.5, Sonnet 5/5.5 and Haiku 4.5. Fable 5.2 and Haiku 5.5 have configs in `bench.py` and no run. The skill's aliases resolve to newer versions that inherit the profile by analogy.
+
+### The control, ready to run
+
+```bash
+# src = the golden snapshot right before /execute (spec, data-model, contracts, sprint, enriched issues)
+python3 evals/model-bench/bench.py baseline --src "$PM_BENCH_WORK/golden/plan-golden/work" \
+  --arg docs/sprints/SPRINT-001-<slug>.md --configs sonnet55-high --reps 2
+python3 evals/model-bench/bench.py hidden --src <workdir of an execute with the skill>
+```
+
+Same input, same hidden suite, a plain session with the skill removed. It costs about one `/execute` per repetition. If the control ties on correctness for a fraction of the cost, the implementer → validator loop does not pay for itself **on this fixture**, which would be a result, not a defect of the test.
 
 ## Method
 
@@ -85,7 +107,7 @@ Executing one sprint costs ~20% of the window on **any** profile, because execut
 
 **Where you pick it:**
 - **Autopilot:** `/project-maker autopilot --profile econ|balanced|max`. Without the flag, the T0 screen asks.
-- **Manual mode:** the Handoff Block's `Model:` line always follows balanced. For max, switch the model yourself before `/break` (Fable 5.1, `/effort high`).
+- **Manual mode:** the Handoff Block's `Model:` line always follows balanced. For max, switch the model yourself before `/break` (`/model fable`, `/effort high`).
 
 **Rule of thumb:**
 - **balanced** day to day;
@@ -108,9 +130,23 @@ These numbers come from the plan used in the benchmark. There, 1% of the 5-hour 
 
 The full benchmark used about three 5-hour windows and ~15 points of the weekly quota. Plan any re-run accordingly, with a reduced matrix for break and execute.
 
+## Re-measure 2026-10: Sonnet 5.5 medium vs high
+
+Reduced matrix (discover, init, spec, plan; one run per cell; three blind judges; rubric written for this round, so not comparable with 2026-09).
+
+| Stage | Sonnet 5 high | Sonnet 5.5 medium | Sonnet 5.5 high |
+|---|---|---|---|
+| discover | 90.0 · $0.20 | 93.3 · $0.16 | **94.0** · $0.16 |
+| init | 85.0 · $0.54 | 82.0 · $0.29 | **89.3** · $0.36 |
+| spec | 79.7 · $0.58 | 84.7 · $0.30 | **93.0** · $0.44 |
+| plan | 81.7 · $1.62 | 92.3 · $1.03 | **93.3** · $1.61 |
+| mean | 84.1 · $2.94 | 88.1 · $1.78 | **92.4** · $2.57 |
+
+Medium cost 30% less and took ~60% of the time, but lost 8 points on spec and 7 on init. No routing change: high stays the default. `/break`, `/execute`, `/secure` and `/verify` were not re-measured.
+
 ## Bug the benchmark caught
 
-The Agent tool runs sub-agents **in the background by default**. In a headless `/execute`, the orchestrator ended its turn "waiting for notifications" and lost 5 background sub-agents, delivering only 2 of 10 issues. v3.2 made **foreground dispatch** a hard rule: `run_in_background: false`, with parallelism coming from several Agent calls in one message. With the fix, the same sprint delivered 7 issues in 8 minutes.
+The Agent tool runs sub-agents **in the background by default**. In a headless `/execute`, the orchestrator ended its turn "waiting for notifications" and lost 5 background sub-agents, delivering only 2 of 10 issues. v3.2 made **foreground dispatch** a hard rule (`run_in_background: false`). With the fix, the same sprint delivered 7 issues in 8 minutes. Since v3.3 the rule is **dispatch and wait**, because the parameter no longer exists on every surface: see [Harness Engineering](Harness-Engineering#sub-agent-delegation).
 
 ## Re-run it
 
