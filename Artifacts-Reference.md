@@ -2,7 +2,7 @@
 
 Every file Project Maker produces, organized by phase.
 
-> **Canonical locations:** planning artifacts live under `docs/` by default; living docs, the project `Spec.md` and `Constitution.md` stay at the project root; each feature spec is its own file in `docs/specs/` (v3.4). An existing project convention wins and is recorded in `steering/structure.md`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
+> **Canonical locations:** planning artifacts live under `docs/` by default; living docs, the project `Spec.md` and `Constitution.md` stay at the project root; each feature has its own folder in `docs/specs/`, with its spec, sprints and issues inside (v3.5). Projects written before v3.5 keep the flat layout (`docs/sprints/`, `docs/issues/`, single-file feature specs); both are read and nothing is moved. An existing project convention wins and is recorded in `steering/structure.md`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
 
 ---
 
@@ -48,8 +48,9 @@ Every file Project Maker produces, organized by phase.
 |---|---|---|
 | `Spec.md` | `/spec new` | Project spec: `Status` (draft/approved), out of scope, `REQ-N` requirements in EARS, surfaces, behaviours |
 | `context.md` | `/spec new` (Discuss phase) | Decisions on gray areas identified during spec |
-| `docs/specs/FEAT-NNN-slug.md` | `/spec feature` | One spec per feature, same format. Never overwrites `Spec.md` |
-| `docs/specs/FEAT-NNN-slug.context.md` | `/spec feature` (Discuss phase) | Gray-area decisions for that feature |
+| `docs/specs/FEAT-NNN-slug/spec.md` | `/spec feature` | One spec per feature, same format, in the feature's own folder (v3.5). Never overwrites `Spec.md` |
+| `docs/specs/FEAT-NNN-slug/context.md` | `/spec feature` (Discuss phase) | Gray-area decisions for that feature |
+| `docs/specs/FEAT-NNN-slug.md` + `.context.md` | `/spec feature` up to v3.4 | Single-file feature spec. Still read; edited in place, never moved |
 | `docs/research.md` | `/break` | Technical research + Package Legitimacy Audit table |
 | `docs/data-model.md` | `/break` | Entities, schemas, relationships |
 | `docs/contracts/` | `/break` | API specifications (endpoints, payloads, responses) |
@@ -63,6 +64,8 @@ Every file Project Maker produces, organized by phase.
 | `docs/sprints/SPRINT-NNN-*.md` | `/break` | Sprint with Goal, Success Criteria, Issues list, Waves |
 | `docs/issues/prototype/NN-*.md` | `/break`, only when the spec has a UI | Atomic UI issue — layout, components, visual states only |
 | `docs/issues/functional/NN-*.md` | `/break` | Atomic functional issue — data, APIs, validation, errors |
+
+Those are the paths for the project spec (`Spec.md`), a PRD backlog and single-file feature specs. For a feature folder the same files go inside it: `docs/specs/FEAT-NNN-slug/sprints/` and `docs/specs/FEAT-NNN-slug/issues/`. Sprint numbers are unique across the project. `pm.py paths [spec]` prints the two folders.
 
 ### Issue structure
 
@@ -97,8 +100,8 @@ Sprint / Priority / Parallel flag
 
 | File | Produced by | Purpose |
 |---|---|---|
-| `docs/sprints/SPRINT-NNN-uat.md` | `/verify` (or `/execute` interactive UAT) | Resumable UAT script with progress frontmatter — one per sprint |
-| `docs/sprints/SPRINT-NNN-SECURITY.md` | `/secure` | Security gate report with findings table and verdict — one per sprint |
+| `SPRINT-NNN-uat.md`, next to the sprint file | `/verify` (or `/execute` interactive UAT) | Resumable UAT script with progress frontmatter — one per sprint |
+| `SPRINT-NNN-SECURITY.md`, next to the sprint file | `/secure` | Security gate report with findings table and verdict — one per sprint |
 
 ---
 
@@ -124,7 +127,7 @@ Sprint / Priority / Parallel flag
 | `references/agents/` | Writers, validator, stage agents |
 | `references/model-advisor.md` | Benchmark numbers, cost per stage, profile choice, limits of what was measured |
 | `references/harness-notes.md` | Harness probes per Claude Code version, lessons from real runs |
-| `scripts/pm.py` | Deterministic sensors: `next`, `status`, `coverage`, `waves` |
+| `scripts/pm.py` | Deterministic sensors: `next`, `status`, `coverage`, `waves`, `paths` |
 | `scripts/pm-guard.sh`, `scripts/pm-pre-push.sh` | Two-layer autopilot guard |
 | `scripts/test-pm.sh`, `scripts/test-pm-guard.sh`, `scripts/lint-skill.sh` | Suites run by CI |
 | `.claude-plugin/`, `hooks/` | Plugin manifest and guard hook registration |

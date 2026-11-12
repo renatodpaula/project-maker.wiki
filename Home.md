@@ -58,7 +58,14 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 
 ---
 
-## What's new in v3.4
+## What's new in v3.5
+
+- **One folder per feature.** `/spec feature` creates `docs/specs/FEAT-NNN-slug/` with `spec.md`, `context.md`, `sprints/` and `issues/` inside. The project spec (`Spec.md`) keeps `docs/sprints/` and `docs/issues/`. See [Harness Engineering](Harness-Engineering#canonical-artifact-locations).
+- **No migration.** Both layouts are read in the same project. Nothing already written is moved, and a run in progress resumes untouched.
+- **`pm.py paths [spec]`** returns where that spec's sprints and issues go and the next SPRINT and FEAT numbers.
+- **`pm.py` ignores nested repos.** A clone or worktree inside the project no longer adds its sprints and issues to `status`, `next` and `coverage`.
+
+### v3.4
 
 - **The validator stops trusting the implementer.** It runs the gate itself and compares `git status` with the declared files. The 0–100 score is gone: pass needs every criterion met. A new test must be seen failing first (red proof). See [Mode: /execute](Mode-execute).
 - **Deterministic sensors.** `scripts/pm.py next | status | coverage | waves` replace rules that used to be prose. See [Harness Engineering](Harness-Engineering#deterministic-sensors--scriptspmpy).
@@ -66,7 +73,7 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 - **Autopilot does not redispatch blindly.** A stage reported as `failed` may still be alive; the conductor reads the disk first and stops abandoned children.
 - **Plugin manifest.** The same clone loads as a plugin: agents and the guard hook register themselves. See [Installation](Installation).
 - **Not web-only.** Prototype issues only when the spec has a UI; a generic implementer for CLI, library and pipeline work; vertical slice first.
-- **Specs.** One file per feature (`docs/specs/FEAT-NNN-slug.md`) and explicit approval before `/break`.
+- **Specs.** One spec per feature (a single file in v3.4, a folder since v3.5) and explicit approval before `/break`.
 - **Honest benchmark.** The limits of the measurements are stated up front, and a no-skill `baseline` command exists but has not been run. See [Model Benchmark](Model-Benchmark#limits-of-what-was-measured).
 
 ### v3.3
@@ -94,4 +101,4 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 
 ---
 
-v3.4.0 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)
+v3.5.0 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)

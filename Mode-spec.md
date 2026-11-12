@@ -14,7 +14,9 @@
 | Command | File | Discuss output |
 |---|---|---|
 | `spec new` | `Spec.md` at the project root | `context.md` |
-| `spec feature` | `docs/specs/FEAT-NNN-slug.md`, one file per feature (v3.4) | `docs/specs/FEAT-NNN-slug.context.md` |
+| `spec feature` | `docs/specs/FEAT-NNN-slug/spec.md`, one folder per feature (v3.5) | `docs/specs/FEAT-NNN-slug/context.md` |
+
+The number comes from `pm.py paths` (`next_feat`). The feature's sprints and issues later go in the same folder. A feature written as a single file in v3.4 (`docs/specs/FEAT-NNN-slug.md`) stays where it is and is edited in place.
 
 A feature never overwrites `Spec.md` or another feature's spec. `NNN` is the highest existing number plus one.
 

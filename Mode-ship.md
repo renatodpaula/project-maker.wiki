@@ -40,8 +40,8 @@ Assembles a rich PR body from sprint artifacts:
 - **What changed** — list of completed issues with their outcomes
 - **Spec Deviations** — aggregated from all issue summaries
 - **Test coverage** — gate results summary
-- **UAT results** — from `docs/sprints/SPRINT-NNN-uat.md` (if exists)
-- **Security** — from the `docs/sprints/SPRINT-NNN-SECURITY.md` verdict (if exists)
+- **UAT results** — from `SPRINT-NNN-uat.md`, next to the sprint (if exists)
+- **Security** — from the `SPRINT-NNN-SECURITY.md` verdict, next to the sprint (if exists)
 - **Decisions made** — relevant entries from `DECISIONS.md`
 
 Uses `references/pr-body-template.md` as the base structure.

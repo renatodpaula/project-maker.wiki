@@ -2,7 +2,7 @@
 
 **When to use:** After `/execute`, for user-facing features. Conducts structured user-acceptance testing.
 
-## What it produces: `docs/sprints/SPRINT-NNN-uat.md`
+## What it produces: `SPRINT-NNN-uat.md`, next to the sprint file
 
 A resumable UAT script, one per sprint, saved next to the sprint file (in `--quick`, next to the issue). Survives `/clear` and session restarts — progress is stored in its frontmatter.
 

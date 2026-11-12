@@ -25,9 +25,10 @@ Three live files with different churn rates and purposes. **Never mix content be
 Every artifact has exactly one home — two sessions must never create the same artifact in different directories.
 
 - **Project root:** `STATE.md`, `DECISIONS.md`, `KNOWLEDGE.md`, `PRD.md`, `Constitution.md`, `brief.md`, `steering/`.
-- **Specs (v3.4):** the project spec (`/spec new`) is `Spec.md` at the root, with `context.md` next to it. Each feature (`/spec feature`) is its own file, `docs/specs/FEAT-NNN-slug.md`, with its Discuss output in `docs/specs/FEAT-NNN-slug.context.md`. A new feature never overwrites `Spec.md` or another feature's spec.
-- **`docs/` (default):** planning artifacts — `docs/research.md`, `docs/data-model.md`, `docs/contracts/`, `docs/sprints/`, `docs/issues/`.
-- **Per sprint:** UAT and SECURITY reports sit next to their sprint — `docs/sprints/SPRINT-NNN-uat.md`, `docs/sprints/SPRINT-NNN-SECURITY.md`. In `--quick`, next to the issue.
+- **Specs:** the project spec (`/spec new`) is `Spec.md` at the root, with `context.md` next to it. Each feature (`/spec feature`) gets a folder, `docs/specs/FEAT-NNN-slug/`, with `spec.md` and `context.md` inside (v3.5). A new feature never overwrites `Spec.md` or another feature's spec.
+- **Sprints and issues live with the spec that produced them (v3.5).** A spec in a feature folder: `docs/specs/FEAT-NNN-slug/sprints/` and `docs/specs/FEAT-NNN-slug/issues/`. The root `Spec.md`, a PRD backlog, or a single-file feature spec from v3.4 (`docs/specs/FEAT-NNN-slug.md`): `docs/sprints/` and `docs/issues/`. Both layouts live in the same project and nothing already written is moved, so an existing project is never migrated. Sprint numbers are unique across the project, because the branch, the commits and the autopilot ledger use them.
+- **`docs/` (default):** project planning artifacts — `docs/research.md`, `docs/data-model.md`, `docs/contracts/`.
+- **Per sprint:** UAT and SECURITY reports sit in the same folder as their sprint file — `SPRINT-NNN-uat.md`, `SPRINT-NNN-SECURITY.md`. In `--quick`, next to the issue.
 
 **Existing convention wins:** if the project already keeps these artifacts elsewhere, follow what exists and record the location in `steering/structure.md` (`/init` writes it; every other mode reads it). When in doubt, `ls`/Glob before creating — **never create a second directory for an artifact that already exists**.
 
@@ -164,6 +165,9 @@ Added in v3.4. Rules that were prose ("never emit a placeholder", "check that is
 | `pm.py status` | Sprints, issue counts by status, how many are planned, UAT and SECURITY state, and whether the next command is valid | when deciding the next step |
 | `pm.py coverage [spec]` | Every `REQ-N` in the spec has an issue whose `Implements` cites it, and no issue cites a requirement that does not exist | `/break` |
 | `pm.py waves <sprint.md>` | No two issues of the same wave list the same file, every issue of the sprint is in a wave, wave references match real issue files | `/break`, `/plan` of a sprint |
+| `pm.py paths [spec]` (v3.5) | Not a check: prints the layout of that spec (`feature` or `flat`), the folders for its sprints and issues, and the next SPRINT and FEAT numbers | `/spec feature`, `/break` |
+
+Since v3.5 the sensors do not descend into a nested repository (a folder with its own `.git`, such as a clone or worktree kept inside the project). `coverage` on a feature folder counts only that folder's issues.
 
 Exit 0 = ok. Exit 1 = the sensor failed, with the reason in one line. Suite: `bash scripts/test-pm.sh`.
 

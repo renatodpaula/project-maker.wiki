@@ -2,7 +2,7 @@
 
 **When to use:** After `/execute`, when the sprint touches authentication, user data, or external input. Blocks `/ship` if threats are open.
 
-## What it produces: `docs/sprints/SPRINT-NNN-SECURITY.md`
+## What it produces: `SPRINT-NNN-SECURITY.md`, next to the sprint file
 
 Security gate report for the sprint diff, one per sprint, saved next to the sprint file (in `--quick`, next to the issue). Generated from `references/security-template.md`.
 

@@ -9,9 +9,11 @@
 | `docs/research.md` | Technical research + Package Legitimacy Audit table |
 | `docs/data-model.md` | Entities, schemas, relationships |
 | `docs/contracts/` | API specifications (endpoints, payloads, responses) |
-| `docs/sprints/SPRINT-NNN-*.md` | Sprint with Goal, Success Criteria, Issues list, Waves |
-| `docs/issues/prototype/NN-*.md` (only when the spec has a UI) + `docs/issues/functional/NN-*.md` | Atomic implementation units |
+| `sprints/SPRINT-NNN-*.md` | Sprint with Goal, Success Criteria, Issues list, Waves |
+| `issues/prototype/NN-*.md` (only when the spec has a UI) + `issues/functional/NN-*.md` | Atomic implementation units |
 | `PRD.md` (root) | Living product doc with issue traceability |
+
+**Where sprints and issues go (v3.5).** `/break` runs `pm.py paths [spec]` first and writes where it says. A spec in a feature folder (`docs/specs/FEAT-NNN-slug/spec.md`) gets `sprints/` and `issues/` inside that folder. The root `Spec.md`, a PRD backlog and single-file feature specs get `docs/sprints/` and `docs/issues/`. Sprint numbers continue across the whole project, and each sprint lists its issues by full path from the project root.
 
 Paths follow the [canonical locations rule](Harness-Engineering#canonical-artifact-locations) — `docs/` by default, existing project convention wins.
 
@@ -118,7 +120,7 @@ Before the handoff, `/break` runs two deterministic checks:
 
 ```bash
 python3 <skill-dir>/scripts/pm.py coverage [spec]          # every REQ-N has an issue that implements it?
-python3 <skill-dir>/scripts/pm.py waves docs/sprints/SPRINT-NNN-slug.md   # one per sprint
+python3 <skill-dir>/scripts/pm.py waves [sprint path]   # one per sprint
 ```
 
 - `coverage` exits 1 listing requirements with no issue and `Implements` headers citing a requirement that does not exist. The missing issue is created, or the requirement goes to the PRD backlog with a reason.
