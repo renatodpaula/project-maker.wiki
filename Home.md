@@ -64,6 +64,7 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 - **No migration.** Both layouts are read in the same project. Nothing already written is moved, and a run in progress resumes untouched.
 - **`pm.py paths [spec]`** returns where that spec's sprints and issues go and the next SPRINT and FEAT numbers.
 - **`pm.py` ignores nested repos.** A clone or worktree inside the project no longer adds its sprints and issues to `status`, `next` and `coverage`.
+- **v3.5.1, sensor fixes from end-to-end runs.** `coverage` follows each issue's `Spec relacionada` when two specs share `docs/issues/`; `waves` and `status` read issues only from the sprint's `## Issues` section; `status` reads the SECURITY state. Both layouts were run end to end (spec, break, execute, verify, secure) on toy projects.
 
 ### v3.4
 
@@ -101,4 +102,4 @@ The skill detects which stage you're in and explains the next step. Or jump dire
 
 ---
 
-v3.5.0 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)
+v3.5.1 · MIT · by [@renatodpaula.ai](https://instagram.com/renatodpaula.ai)

@@ -169,6 +169,8 @@ Added in v3.4. Rules that were prose ("never emit a placeholder", "check that is
 
 Since v3.5 the sensors do not descend into a nested repository (a folder with its own `.git`, such as a clone or worktree kept inside the project). `coverage` on a feature folder counts only that folder's issues.
 
+Since v3.5.1: in the flat layout, where several specs can share `docs/issues/`, `coverage` skips an issue whose `Spec relacionada` names another spec, and an issue that names none covers only requirements that exist in the spec being checked. `waves` and `status` take the issue list from the sprint's `## Issues` section only, so a `.md` mentioned in the notes is not an issue. `status` reads the SECURITY state (`threats_open`) from the yaml block in the file body.
+
 Exit 0 = ok. Exit 1 = the sensor failed, with the reason in one line. Suite: `bash scripts/test-pm.sh`.
 
 ---
